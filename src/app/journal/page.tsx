@@ -34,7 +34,8 @@ export default async function JournalPage() {
 
   const sketches = (data ?? []) as SketchRow[];
 
-  // Private bucket: create short-lived links so only you can see the photos.
+  // Private bucket: create expiring links so only you can see the photos.
+  // 24 hours, so a journal left open on the home screen keeps working.
   const paths = sketches
     .map((s) => s.thumbnail_path ?? s.storage_path)
     .filter((p): p is string => Boolean(p));
@@ -42,7 +43,7 @@ export default async function JournalPage() {
   if (paths.length) {
     const { data: signed } = await supabase.storage
       .from(SKETCH_BUCKET)
-      .createSignedUrls(paths, 60 * 60);
+      .createSignedUrls(paths, 60 * 60 * 24);
     signed?.forEach((s) => {
       if (s.path && s.signedUrl) urlByPath.set(s.path, s.signedUrl);
     });

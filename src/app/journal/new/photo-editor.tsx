@@ -115,14 +115,15 @@ export function PhotoEditor({
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
-      style={{ position: "relative", width: "100%", touchAction: "none", userSelect: "none", lineHeight: 0 }}
+      style={{ position: "relative", width: "fit-content", maxWidth: "100%", margin: "0 auto", touchAction: "none", userSelect: "none", lineHeight: 0 }}
     >
       <div style={{ position: "relative", overflow: "hidden", border: "2px solid var(--ink)" }}>
         <canvas
           ref={canvasRef}
           role="img"
           aria-label="Preview of your sketch photo"
-          style={{ width: "100%", height: "auto", display: "block" }}
+          // Capped at 60% of the screen height so there's room to scroll one-handed.
+          style={{ maxWidth: "100%", maxHeight: "60vh", width: "auto", height: "auto", display: "block" }}
         />
         {/* The crop box; everything outside it is dimmed. */}
         <div
