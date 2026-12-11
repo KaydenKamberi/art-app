@@ -1,4 +1,14 @@
-export default function Home() {
+import { createClient } from "@/lib/supabase/server";
+import { signOut } from "./login/actions";
+
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
   return (
     <main
       style={{
@@ -24,8 +34,26 @@ export default function Home() {
       </svg>
       <h1 style={{ fontSize: 56, margin: 0 }}>Sketch Practice</h1>
       <p style={{ margin: 0, color: "var(--graphite)", fontSize: 17, maxWidth: 320 }}>
-        Checkpoint 1: the app is live. Practice, journal and streaks are on the way.
+        You&apos;re logged in{user?.email ? ` as ${user.email}` : ""}. Practice, journal and
+        streaks are on the way.
       </p>
+      <form action={signOut}>
+        <button
+          type="submit"
+          style={{
+            height: 44,
+            padding: "0 18px",
+            font: "700 15px var(--font-body), sans-serif",
+            color: "var(--ink)",
+            background: "transparent",
+            border: "2px solid var(--ink)",
+            borderRadius: "var(--wobble-alt)",
+            cursor: "pointer",
+          }}
+        >
+          Log out
+        </button>
+      </form>
     </main>
   );
 }

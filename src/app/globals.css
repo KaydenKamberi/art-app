@@ -12,6 +12,8 @@
   --button-bg: #2e2a26;
   --button-text: #fff9ec;
 
+  --error: #a8321f;
+
   --flame-orange: #f08a3c;
   --flame-red: #e0482f;
   --flame-purple: #9b6be8;
@@ -32,6 +34,7 @@
     --grain: rgba(255, 245, 225, 0.05);
     --button-bg: #ede6d8;
     --button-text: #1e1d1b;
+    --error: #ff9a85;
   }
 }
 
