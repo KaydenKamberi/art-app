@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { REFERENCE_CATEGORIES, type Reference, toReference } from "@/lib/references";
+import { PORTRAIT_CATEGORY, REFERENCE_CATEGORIES, type Reference, toReference } from "@/lib/references";
 
 // Returns a batch of reference photos for a gesture session.
 // The Unsplash key stays here on the server. Good results are kept in memory for an hour
@@ -47,8 +47,12 @@ export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const count = Math.min(30, Math.max(1, Number.parseInt(params.get("count") ?? "15", 10) || 15));
   const requested = params.get("category") ?? "mixed";
-  const known = REFERENCE_CATEGORIES.filter((c): c is Extract<(typeof REFERENCE_CATEGORIES)[number], { query: string }> => "query" in c);
-  const picks = requested === "mixed" ? shuffle(known).slice(0, 3) : known.filter((c) => c.value === requested);
+  const known: { value: string; query: string }[] = [
+    ...REFERENCE_CATEGORIES.filter((c): c is Extract<(typeof REFERENCE_CATEGORIES)[number], { query: string }> => "query" in c),
+    PORTRAIT_CATEGORY,
+  ];
+  const gestureOnly = known.filter((c) => c.value !== PORTRAIT_CATEGORY.value);
+  const picks = requested === "mixed" ? shuffle(gestureOnly).slice(0, 3) : known.filter((c) => c.value === requested);
   if (picks.length === 0) return NextResponse.json({ error: "Unknown category." }, { status: 400 });
 
   const key = process.env.UNSPLASH_ACCESS_KEY;
@@ -63,7 +67,7 @@ export async function GET(request: NextRequest) {
     // Drop landscape and tiny photos: gesture practice wants a tall, whole figure.
     const seen = new Set<string>();
     const photos = shuffle(batches.flat())
-      .filter((p) => p.height >= p.width && p.width >= 600 && !seen.has(p.id) && seen.add(p.id))
+      .filter((p) => p.height >= p.width * 0.9 && p.width >= 600 && !seen.has(p.id) && seen.add(p.id))
       .slice(0, count);
     return NextResponse.json(
       { photos, source: photos.length ? "unsplash" : "fallback", reason: photos.length ? null : "no-results" },

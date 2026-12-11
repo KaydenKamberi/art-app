@@ -51,11 +51,11 @@ export function promptHref(p: Prompt): string {
     if (p.seconds) q.set("seconds", String(p.seconds));
     return `/practice/gesture?${q.toString()}`;
   }
-  if (p.kind === "portrait") return "/journal/new?type=portrait";
+  if (p.kind === "portrait") return "/practice/portrait";
   return "/journal/new";
 }
 
 export function promptAction(p: Prompt): string {
-  if (p.kind === "gesture") return "Start practice";
+  if (p.kind !== "free") return "Start practice";
   return "I drew it, add my sketch";
 }
