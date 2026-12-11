@@ -91,9 +91,9 @@ export default async function JournalPage() {
               <li key={s.id} style={{ background: "var(--paper-raised)", border: "1.5px solid var(--rule)", padding: 8 }}>
                 {src ? (
                   // eslint-disable-next-line @next/next/no-img-element -- signed private URLs
-                  <img src={src} alt={`Sketch from ${formatDate(s.drawing_date)}`} style={{ width: "100%", aspectRatio: "4 / 3", objectFit: "cover", display: "block" }} />
+                  <img src={src} alt={`Sketch from ${formatDate(s.drawing_date)}`} style={{ width: "100%", aspectRatio: "3 / 4", objectFit: "cover", display: "block" }} />
                 ) : (
-                  <div style={{ aspectRatio: "4 / 3", display: "grid", placeItems: "center", color: "var(--graphite)" }}>
+                  <div style={{ aspectRatio: "3 / 4", display: "grid", placeItems: "center", color: "var(--graphite)" }}>
                     Photo unavailable
                   </div>
                 )}
