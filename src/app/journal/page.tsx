@@ -34,7 +34,8 @@ export default async function JournalPage() {
 
   const sketches = (data ?? []) as SketchRow[];
 
-  // Private bucket: create short-lived links so only you can see the photos.
+  // Private bucket: create expiring links so only you can see the photos.
+  // 24 hours, so a journal left open on the home screen keeps working.
   const paths = sketches
     .map((s) => s.thumbnail_path ?? s.storage_path)
     .filter((p): p is string => Boolean(p));
@@ -42,7 +43,7 @@ export default async function JournalPage() {
   if (paths.length) {
     const { data: signed } = await supabase.storage
       .from(SKETCH_BUCKET)
-      .createSignedUrls(paths, 60 * 60);
+      .createSignedUrls(paths, 60 * 60 * 24);
     signed?.forEach((s) => {
       if (s.path && s.signedUrl) urlByPath.set(s.path, s.signedUrl);
     });
@@ -91,9 +92,9 @@ export default async function JournalPage() {
               <li key={s.id} style={{ background: "var(--paper-raised)", border: "1.5px solid var(--rule)", padding: 8 }}>
                 {src ? (
                   // eslint-disable-next-line @next/next/no-img-element -- signed private URLs
-                  <img src={src} alt={`Sketch from ${formatDate(s.drawing_date)}`} style={{ width: "100%", aspectRatio: "4 / 3", objectFit: "cover", display: "block" }} />
+                  <img src={src} alt={`Sketch from ${formatDate(s.drawing_date)}`} style={{ width: "100%", aspectRatio: "3 / 4", objectFit: "cover", display: "block" }} />
                 ) : (
-                  <div style={{ aspectRatio: "4 / 3", display: "grid", placeItems: "center", color: "var(--graphite)" }}>
+                  <div style={{ aspectRatio: "3 / 4", display: "grid", placeItems: "center", color: "var(--graphite)" }}>
                     Photo unavailable
                   </div>
                 )}

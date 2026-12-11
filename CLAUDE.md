@@ -37,4 +37,4 @@ Next.js App Router + TypeScript on Vercel Hobby. Supabase (Auth with public sign
 13. Daily prompt — one rotating prompt a day on the home screen.
 14. Block-in portrait practice — reference, four-step checklist, optional timers, tutorial.
 15. Polish — loading/error states, phone navigation, add-to-home-screen (PWA), full phone test.
-16. Backup export — journal data as JSON and photos as a ZIP.
+16. Backup export — journal data as JSON and photos as a ZIP. Also add an orphan sweep: delete bucket files with no matching sketches row (uploads interrupted by lost signal can leave them).
