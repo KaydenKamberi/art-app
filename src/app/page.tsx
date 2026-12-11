@@ -100,6 +100,16 @@ export default async function Home() {
         </span>
       </Link>
 
+      <Link href="/practice/portrait" style={{ ...card, display: "flex", alignItems: "center", gap: 14, padding: 14, textDecoration: "none", color: "inherit", borderRadius: "var(--wobble)" }}>
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <ellipse cx="12" cy="11" rx="6" ry="8" /><path d="M12 3c3 2 6 5 6 8s-2 6-6 8z" fill="currentColor" opacity="0.35" />
+        </svg>
+        <span style={{ display: "grid", gap: 2 }}>
+          <span style={{ fontWeight: 800, fontSize: 16 }}>Portrait block-in</span>
+          <span style={{ fontSize: 13, color: "var(--graphite)" }}>Outline, shadows, blend · ~30 min</span>
+        </span>
+      </Link>
+
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }}>
         <Link href="/journal" style={{ ...card, display: "grid", gap: 4, padding: 14, minHeight: 88, textDecoration: "none", color: "inherit", borderRadius: "var(--wobble-alt)" }}>
           <span style={{ fontWeight: 800, fontSize: 16 }}>My sketchbook</span>

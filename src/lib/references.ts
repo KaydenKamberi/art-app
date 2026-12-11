@@ -27,6 +27,9 @@ export const REFERENCE_CATEGORIES = [
 
 export type CategoryValue = (typeof REFERENCE_CATEGORIES)[number]["value"];
 
+// Portrait practice uses its own search (not shown as a gesture category).
+export const PORTRAIT_CATEGORY = { value: "portrait", label: "Portraits", query: "portrait face dramatic side lighting" } as const;
+
 export const UTM = "utm_source=sketch_practice&utm_medium=referral";
 
 export function withUtm(url: string) {
