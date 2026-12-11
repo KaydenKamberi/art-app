@@ -1,74 +1,92 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { Flame } from "@/components/flame";
+import { loadStreak } from "@/lib/streak-data";
+import { addDays, nextTier } from "@/lib/streak";
 import { signOut } from "./login/actions";
 
 export const dynamic = "force-dynamic";
 
+const card: React.CSSProperties = {
+  background: "var(--paper-raised)",
+  border: "2px solid var(--ink)",
+  boxShadow: "3px 4px 0 rgba(46,42,38,0.12)",
+};
+
+function weekdayLetter(isoDate: string) {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", { weekday: "narrow", timeZone: "UTC" });
+}
+
 export default async function Home() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const data = await loadStreak();
+  const today = data.today;
+  const [y, m, d] = today.split("-").map(Number);
+  const dateLabel = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+  const last7 = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
 
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 16,
-        padding: "32px 16px",
-        textAlign: "center",
-      }}
-    >
-      <svg width="96" height="114" viewBox="0 0 64 76" role="img" aria-label="Sketch of a flame">
-        <path
-          d="M32 3c3 11 20 18 20 40a20 20 0 0 1-40 0c0-11 6-18 10-25 1.5 7 5 11 10 11-3-10-3-17 0-26z"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinejoin="round"
-          strokeDasharray="6 4"
-        />
-      </svg>
-      <h1 style={{ fontSize: 56, margin: 0 }}>Sketch Practice</h1>
-      <p style={{ margin: 0, color: "var(--graphite)", fontSize: 17, maxWidth: 320 }}>
-        You&apos;re logged in{user?.email ? ` as ${user.email}` : ""}. Practice, journal and
-        streaks are on the way.
-      </p>
-      <Link
-        href="/journal"
-        style={{
-          display: "inline-flex",
-          alignItems: "center",
-          height: 52,
-          padding: "0 24px",
-          fontWeight: 800,
-          fontSize: 17,
-          textDecoration: "none",
-          color: "var(--button-text)",
-          background: "var(--button-bg)",
-          borderRadius: "var(--wobble)",
-        }}
-      >
-        Open my sketchbook
+    <main style={{ maxWidth: 560, margin: "0 auto", padding: "28px 16px 40px", display: "grid", gap: 22 }}>
+      <header>
+        <div style={{ fontSize: 13, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--graphite)" }}>{dateLabel}</div>
+        <h1 style={{ fontSize: 46, margin: "2px 0 0" }}>Sketch Practice</h1>
+      </header>
+
+      {data.ok ? (
+        <Link href="/streak" style={{ ...card, display: "flex", gap: 16, alignItems: "center", padding: "16px 16px 14px", textDecoration: "none", color: "inherit", borderRadius: "var(--wobble)" }}>
+          <Flame days={data.info.current} size={68} />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontFamily: "var(--font-hand), cursive", fontWeight: 700, fontSize: 32, lineHeight: 1 }}>
+              {data.info.current === 0 ? "No streak yet" : `${data.info.current} day streak`}
+            </div>
+            <div style={{ fontSize: 14, color: "var(--graphite)", marginTop: 4 }}>
+              {data.info.current === 0
+                ? "Add a sketch to light your flame"
+                : data.info.atRisk
+                  ? "Draw today to keep it going"
+                  : (() => {
+                      const n = nextTier(data.info.current);
+                      return n ? `${n.from - data.info.current} more days to ${n.label.toLowerCase()}` : "Gold flame. Legendary.";
+                    })()}
+            </div>
+            <div style={{ display: "flex", gap: 4, marginTop: 10 }} aria-label="Last 7 days">
+              {last7.map((day) => {
+                const drawn = data.days.has(day);
+                return (
+                  <span key={day} title={day} style={{
+                    width: 24, height: 24, borderRadius: "50%", display: "grid", placeItems: "center", fontSize: 11, fontWeight: 800,
+                    background: drawn ? "var(--flame-orange)" : "transparent", color: drawn ? "#2e2a26" : "var(--graphite)",
+                    border: drawn ? "2px solid var(--ink)" : "2px dashed var(--graphite)",
+                  }}>{weekdayLetter(day)}</span>
+                );
+              })}
+            </div>
+          </div>
+        </Link>
+      ) : (
+        <p role="alert" style={{ color: "var(--error)", fontWeight: 700, margin: 0 }}>Couldn&apos;t load your streak: {data.error}</p>
+      )}
+
+      <Link href="/journal/new" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, minHeight: 56, fontWeight: 800, fontSize: 17, textDecoration: "none", color: "var(--button-text)", background: "var(--button-bg)", borderRadius: "var(--wobble)" }}>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+          <circle cx="12" cy="13" r="3.5" />
+        </svg>
+        {data.ok && data.info.drewToday ? "Add another sketch" : "Add today's sketch"}
       </Link>
-      <form action={signOut}>
-        <button
-          type="submit"
-          style={{
-            height: 44,
-            padding: "0 18px",
-            font: "700 15px var(--font-body), sans-serif",
-            color: "var(--ink)",
-            background: "transparent",
-            border: "2px solid var(--ink)",
-            borderRadius: "var(--wobble-alt)",
-            cursor: "pointer",
-          }}
-        >
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }}>
+        <Link href="/journal" style={{ ...card, display: "grid", gap: 4, padding: 14, minHeight: 88, textDecoration: "none", color: "inherit", borderRadius: "var(--wobble-alt)" }}>
+          <span style={{ fontWeight: 800, fontSize: 16 }}>My sketchbook</span>
+          <span style={{ fontSize: 13, color: "var(--graphite)" }}>{data.ok ? `${data.info.totalDays} drawing days` : "Your journal"}</span>
+        </Link>
+        <Link href="/streak" style={{ ...card, display: "grid", gap: 4, padding: 14, minHeight: 88, textDecoration: "none", color: "inherit", borderRadius: "var(--wobble)" }}>
+          <span style={{ fontWeight: 800, fontSize: 16 }}>Streak</span>
+          <span style={{ fontSize: 13, color: "var(--graphite)" }}>{data.ok ? `Best: ${data.info.best} days` : "Calendar"}</span>
+        </Link>
+      </div>
+
+      <form action={signOut} style={{ textAlign: "center" }}>
+        <button type="submit" style={{ minHeight: 44, padding: "0 18px", font: "700 14px var(--font-body), sans-serif", color: "var(--graphite)", background: "transparent", border: 0, textDecoration: "underline", cursor: "pointer" }}>
           Log out
         </button>
       </form>
