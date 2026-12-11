@@ -24,3 +24,4 @@ Built in 16 checkpoints, in order. See `CLAUDE.md` for the list and the project 
 - [x] Checkpoint 1 — Hello world live
 - [x] Checkpoint 2 — Database connected (visit `/status` to check)
 - [x] Checkpoint 3 — Private login
+- [x] Checkpoint 4 — Basic photo upload

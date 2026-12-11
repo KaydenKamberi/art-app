@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "./login/actions";
 
@@ -37,6 +38,23 @@ export default async function Home() {
         You&apos;re logged in{user?.email ? ` as ${user.email}` : ""}. Practice, journal and
         streaks are on the way.
       </p>
+      <Link
+        href="/journal"
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          height: 52,
+          padding: "0 24px",
+          fontWeight: 800,
+          fontSize: 17,
+          textDecoration: "none",
+          color: "var(--button-text)",
+          background: "var(--button-bg)",
+          borderRadius: "var(--wobble)",
+        }}
+      >
+        Open my sketchbook
+      </Link>
       <form action={signOut}>
         <button
           type="submit"
