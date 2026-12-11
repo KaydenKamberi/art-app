@@ -31,6 +31,12 @@ export const TUTORIALS: Tutorial[] = [
     why: "A pencil portrait from photo reference, starting with an accurate block-in." },
   { id: "kbAd8LPFrn0", title: "Realistic Portrait: Shadow Blocking for Beginners", creator: "ZonVas", category: "shading",
     why: "Block in the big shadow shapes first, the same idea as your method." },
+  { id: "th3O6TYIrsk", title: "How to Block In Shadow Shapes in Portrait Drawing", creator: "ZonVas", category: "shading",
+    why: "Closest to Edan's TikTok: map the big shadow shapes and fill them in as one mass." },
+  { id: "eU4OOn8DwFE", title: "Using Straight-Line Block-in to Draw Complex Shapes", creator: "YouTube", category: "shading",
+    why: "The \"envelope\" method: straight lines around the whole shape before any curves." },
+  { id: "I7m63EV9Ftw", title: "How to Draw Portraits: The Block-In (Lesson 2 of 4)", creator: "Justin Maas", category: "shading",
+    why: "A professional artist's full block-in: proportions and framework before detail." },
   { id: "vMr6eimcolc", title: "How to Shade Basic Forms", creator: "The Virtual Instructor", category: "shading",
     why: "Light, core shadow and cast shadow on simple shapes, then apply it to faces." },
 ];
