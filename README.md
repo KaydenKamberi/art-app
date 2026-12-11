@@ -29,3 +29,4 @@ Built in 16 checkpoints, in order. See `CLAUDE.md` for the list and the project 
 - [x] Checkpoint 6 — Journal details
 - [x] Checkpoint 7 — Journal grid
 - [x] Checkpoint 8 — Streak tracker
+- [x] Checkpoint 9 — Gesture timer
