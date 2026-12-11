@@ -74,6 +74,16 @@ export default async function Home() {
         {data.ok && data.info.drewToday ? "Add another sketch" : "Add today's sketch"}
       </Link>
 
+      <Link href="/practice/gesture" style={{ ...card, display: "flex", alignItems: "center", gap: 14, padding: 14, textDecoration: "none", color: "inherit", borderRadius: "var(--wobble-alt)" }}>
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="13" cy="4" r="2" /><path d="M12 7c-1 4-1 6 0 9M12 9l-5 3M12 9l5-2M12 16l-4 6M12 16l5 5" />
+        </svg>
+        <span style={{ display: "grid", gap: 2 }}>
+          <span style={{ fontWeight: 800, fontSize: 16 }}>Gesture practice</span>
+          <span style={{ fontSize: 13, color: "var(--graphite)" }}>Timed poses, 30 sec to 5 min each</span>
+        </span>
+      </Link>
+
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }}>
         <Link href="/journal" style={{ ...card, display: "grid", gap: 4, padding: 14, minHeight: 88, textDecoration: "none", color: "inherit", borderRadius: "var(--wobble-alt)" }}>
           <span style={{ fontWeight: 800, fontSize: 16 }}>My sketchbook</span>

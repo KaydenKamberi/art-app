@@ -1,9 +1,19 @@
 import Link from "next/link";
 import { UploadForm } from "./upload-form";
+import { PRACTICE_TYPES, type PracticeType } from "@/lib/journal";
 
 export const metadata = { title: "Add a sketch · Sketch Practice" };
 
-export default function NewSketchPage() {
+export default async function NewSketchPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ type?: string; minutes?: string }>;
+}) {
+  const { type, minutes } = await searchParams;
+  const preset = {
+    practice_type: PRACTICE_TYPES.some((p) => p.value === type) ? (type as PracticeType) : undefined,
+    minutes_spent: Number.isInteger(Number(minutes)) && Number(minutes) > 0 && Number(minutes) <= 1440 ? Number(minutes) : undefined,
+  };
   return (
     <main style={{ maxWidth: 480, margin: "0 auto", padding: "28px 16px 40px" }}>
       <Link href="/journal" style={{ fontWeight: 700, color: "var(--graphite)" }}>
@@ -13,7 +23,7 @@ export default function NewSketchPage() {
       <p style={{ margin: "0 0 24px", color: "var(--graphite)" }}>
         Snap your drawing flat, in good light. It keeps the flame lit.
       </p>
-      <UploadForm />
+      <UploadForm preset={preset} />
     </main>
   );
 }

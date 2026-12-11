@@ -93,3 +93,12 @@ a {
   .flame-pop, .flame-draw path:first-child, .shaving { animation: none; }
   .shaving { display: none; }
 }
+
+/* Gesture practice: big reference on a computer; on a phone keep the timer on screen. */
+.gesture-stage { height: min(70vh, 720px); }
+.gesture-ring { width: 190px; height: 190px; }
+@media (max-width: 700px) {
+  .gesture-stage { height: 46vh; }
+  .gesture-ring { width: 120px; height: 120px; }
+  .gesture-controls { gap: 10px !important; }
+}

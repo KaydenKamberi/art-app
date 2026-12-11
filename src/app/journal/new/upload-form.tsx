@@ -54,7 +54,16 @@ function RotateIcon({ flip }: { flip?: boolean }) {
   );
 }
 
-export function UploadForm() {
+export function UploadForm({
+  preset,
+}: {
+  preset?: { practice_type?: SketchDetails["practice_type"]; minutes_spent?: number };
+}) {
+  const startDetails = (): SketchDetails => ({
+    ...defaultDetails(),
+    ...(preset?.practice_type ? { practice_type: preset.practice_type } : {}),
+    ...(preset?.minutes_spent ? { minutes_spent: preset.minutes_spent } : {}),
+  });
   const router = useRouter();
   const cameraInput = useRef<HTMLInputElement>(null);
   const libraryInput = useRef<HTMLInputElement>(null);
@@ -65,7 +74,7 @@ export function UploadForm() {
   const [crop, setCrop] = useState<Crop>(FULL_CROP);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const [details, setDetails] = useState<SketchDetails>(defaultDetails);
+  const [details, setDetails] = useState<SketchDetails>(startDetails);
 
   const saving = phase === "saving";
 
@@ -88,7 +97,7 @@ export function UploadForm() {
       setImg(loaded);
       setRotation(0);
       setCrop(FULL_CROP);
-      setDetails(defaultDetails());
+      setDetails(startDetails());
       setPhase("edit");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't open that photo.");
