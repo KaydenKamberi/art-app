@@ -116,7 +116,6 @@ export default async function JournalPage({ searchParams }: { searchParams: Prom
 
   return (
     <main style={{ maxWidth: 900, margin: "0 auto", padding: "28px 16px 48px" }}>
-      <Link href="/" style={{ fontWeight: 700, color: "var(--graphite)" }}>← Home</Link>
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, margin: "14px 0 4px", flexWrap: "wrap" }}>
         <h1 style={{ fontSize: 44, margin: 0 }}>My sketchbook</h1>

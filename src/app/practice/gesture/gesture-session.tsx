@@ -22,6 +22,7 @@ import { FAVORITE_COLUMNS, type FavoriteRow, favoriteFromReference, referenceFro
 import { PlaceholderPose } from "./placeholder-poses";
 import { VideoCard } from "@/components/video-card";
 import { tutorialsFor } from "@/lib/tutorials";
+import { useFocusMode } from "@/lib/focus-mode";
 
 const STORAGE_KEY = "gesture-session-v2";
 const EXTRA_PHOTOS = 10; // spares for "New photo"
@@ -40,7 +41,9 @@ function readSaved(): Saved | null {
     if (!raw) return null;
     const saved = JSON.parse(raw) as Saved;
     if (!saved?.settings || !saved?.state || !saved?.photos || Date.now() - saved.savedAt > 3 * 3600_000) return null;
-    return saved.state.status === "done" ? null : saved;
+    // A running session whose time has fully passed is over; don't offer to resume it.
+    const caught = catchUp(saved.state, Date.now(), saved.settings);
+    return caught.status === "done" ? null : saved;
   } catch {
     return null;
   }
@@ -126,6 +129,7 @@ export function GestureSession({
   const chime = useChime();
   const lastIndex = useRef<number | null>(null);
   const tracked = useRef<Set<string>>(new Set());
+  useFocusMode(Boolean(state && state.status !== "done"));
 
   useEffect(() => {
     setResumable(readSaved());

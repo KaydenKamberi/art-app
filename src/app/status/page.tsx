@@ -26,7 +26,8 @@ async function runChecks(): Promise<Check[]> {
       .from("sketches")
       .select("id", { count: "exact", head: true });
 
-    if (!error) {
+    // "permission denied" (42501) for a logged-out visitor means the table exists and is locked, as intended.
+    if (!error || error.code === "42501") {
       checks.push({
         label: "Sketches table",
         ok: true,
