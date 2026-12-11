@@ -17,6 +17,8 @@ import {
   startSession,
 } from "@/lib/gesture-timer";
 import { REFERENCE_CATEGORIES, UNSPLASH_HOME, type Reference } from "@/lib/references";
+import { createClient } from "@/lib/supabase/client";
+import { FAVORITE_COLUMNS, type FavoriteRow, favoriteFromReference, referenceFromFavorite } from "@/lib/favorites";
 import { PlaceholderPose } from "./placeholder-poses";
 
 const STORAGE_KEY = "gesture-session-v2";
@@ -109,12 +111,25 @@ export function GestureSession() {
   const [sound, setSound] = useState(true);
   const [resumable, setResumable] = useState<Saved | null>(null);
   const [imgError, setImgError] = useState(false);
+  const [favorites, setFavorites] = useState<FavoriteRow[]>([]);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [savingFav, setSavingFav] = useState(false);
   const chime = useChime();
   const lastIndex = useRef<number | null>(null);
   const tracked = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     setResumable(readSaved());
+    // Load saved poses (for the heart button and the "Saved poses" option).
+    try {
+      void createClient()
+        .from("reference_favorites")
+        .select(FAVORITE_COLUMNS)
+        .order("created_at", { ascending: false })
+        .then(({ data }) => setFavorites((data ?? []) as FavoriteRow[]));
+    } catch {
+      // Not fatal: practice works without saved poses.
+    }
   }, []);
 
   // Tick a few times a second while running; recheck when the tab comes back into view.
@@ -151,7 +166,7 @@ export function GestureSession() {
     void fetch("/api/references/track", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ downloadLocation: current.downloadLocation }),
+      body: JSON.stringify(current.downloadLocation ? { downloadLocation: current.downloadLocation } : { photoId: current.id }),
     }).catch(() => {});
   }, [current]);
 
@@ -169,6 +184,24 @@ export function GestureSession() {
     chime.unlock();
     setLoading(true);
     let batch: Photos;
+    if (category === "saved" && favorites.length) {
+      // Practice with saved poses: shuffle, and repeat if there are fewer than the pose count.
+      const refs = [...favorites].map(referenceFromFavorite).sort(() => Math.random() - 0.5);
+      batch = {
+        assigned: Array.from({ length: settings.poses }, (_, i) => refs[i % refs.length]),
+        queue: refs.length > settings.poses ? refs.slice(settings.poses) : [],
+        source: "unsplash",
+        reason: null,
+      };
+      const t = Date.now();
+      setPhotos(batch);
+      setNow(t);
+      lastIndex.current = null;
+      setState(startSession(t, settings));
+      setResumable(null);
+      setLoading(false);
+      return;
+    }
     try {
       const res = await fetch(`/api/references?category=${encodeURIComponent(category)}&count=${settings.poses + EXTRA_PHOTOS}`);
       const body = await res.json();
@@ -217,6 +250,30 @@ export function GestureSession() {
     writeSaved(null);
     setState({ status: "done", index: state?.index ?? 0 });
   };
+  const isSaved = (r: Reference | null) => Boolean(r && favorites.some((f) => f.provider_photo_id === r.id));
+  async function toggleSave(r: Reference) {
+    if (savingFav) return;
+    setSavingFav(true);
+    setSaveError(null);
+    try {
+      const supabase = createClient();
+      const existing = favorites.find((f) => f.provider_photo_id === r.id);
+      if (existing) {
+        const { error } = await supabase.from("reference_favorites").delete().eq("id", existing.id);
+        if (error) throw error;
+        setFavorites((list) => list.filter((f) => f.id !== existing.id));
+      } else {
+        const { data, error } = await supabase.from("reference_favorites").insert(favoriteFromReference(r)).select(FAVORITE_COLUMNS).single();
+        if (error && error.code !== "23505") throw error; // 23505 = already saved
+        if (data) setFavorites((list) => [data as FavoriteRow, ...list]);
+      }
+    } catch {
+      setSaveError("Couldn't update your saved poses. Try again.");
+    } finally {
+      setSavingFav(false);
+    }
+  }
+
   // Swap the current pose's photo for a spare (keeps the timer going).
   const newPhoto = () => {
     if (!state || !photos || photos.queue.length === 0) return;
@@ -259,7 +316,14 @@ export function GestureSession() {
               <button key={c.value} type="button" aria-pressed={category === c.value} style={chip(category === c.value)}
                 onClick={() => setCategory(c.value)}>{c.label}</button>
             ))}
+            {favorites.length ? (
+              <button type="button" aria-pressed={category === "saved"} style={chip(category === "saved")}
+                onClick={() => setCategory("saved")}>Saved poses ({favorites.length})</button>
+            ) : null}
           </div>
+          <Link href="/practice/favorites" style={{ fontSize: 14, fontWeight: 700, color: "var(--graphite)", justifySelf: "start" }}>
+            {favorites.length ? `See my ${favorites.length} saved ${favorites.length === 1 ? "pose" : "poses"}` : "Tap the heart during practice to save poses you like"}
+          </Link>
         </div>
         <div style={{ display: "grid", gap: 8 }}>
           <span style={{ fontWeight: 800 }} id="poses-label">How many poses?</span>
@@ -328,6 +392,7 @@ export function GestureSession() {
         {photos?.source === "fallback" ? (
           <p role="status" style={{ margin: 0, fontWeight: 700, color: "var(--graphite)" }}>{fallbackMessage(photos.reason)}</p>
         ) : null}
+        {saveError ? <p role="alert" style={{ margin: 0, color: "var(--error)", fontWeight: 700 }}>{saveError}</p> : null}
         <div className="gesture-stage" style={{ background: "#2a2926", border: "2px solid var(--ink)", overflow: "hidden" }}>
           {showPhoto ? (
             // eslint-disable-next-line @next/next/no-img-element -- Unsplash requires hotlinked image URLs
@@ -352,12 +417,24 @@ export function GestureSession() {
           ) : (
             <span>{imgError ? "That photo didn't load, so here's a practice figure. " : ""}Red dashes show the line of action.</span>
           )}
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {showPhoto ? (
+            <button type="button" onClick={() => toggleSave(current)} disabled={savingFav} aria-pressed={isSaved(current)}
+              aria-label={isSaved(current) ? "Remove from saved poses" : "Save this pose"}
+              style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 40, padding: "0 12px", font: "700 14px var(--font-body), sans-serif", color: isSaved(current) ? "var(--button-text)" : "var(--ink)", background: isSaved(current) ? "var(--button-bg)" : "transparent", border: "2px solid var(--ink)", borderRadius: "var(--wobble)", cursor: "pointer" }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill={isSaved(current) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" />
+              </svg>
+              {isSaved(current) ? "Saved" : "Save pose"}
+            </button>
+          ) : null}
           {photos && photos.source === "unsplash" ? (
             <button type="button" onClick={newPhoto} disabled={photos.queue.length === 0}
               style={{ minHeight: 40, padding: "0 12px", font: "700 14px var(--font-body), sans-serif", color: "var(--ink)", background: "transparent", border: "2px solid var(--ink)", borderRadius: "var(--wobble-alt)", cursor: photos.queue.length ? "pointer" : "default", opacity: photos.queue.length ? 1 : 0.5 }}>
               {photos.queue.length ? "New photo" : "No more spares"}
             </button>
           ) : null}
+          </div>
         </div>
       </div>
 

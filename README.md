@@ -31,3 +31,4 @@ Built in 16 checkpoints, in order. See `CLAUDE.md` for the list and the project 
 - [x] Checkpoint 8 — Streak tracker
 - [x] Checkpoint 9 — Gesture timer
 - [x] Checkpoint 10 — Unsplash references
+- [x] Checkpoint 11 — Reference favorites

@@ -16,7 +16,13 @@ export async function POST(request: NextRequest) {
 
   let downloadLocation = "";
   try {
-    downloadLocation = String((await request.json())?.downloadLocation ?? "");
+    const body = await request.json();
+    downloadLocation = String(body?.downloadLocation ?? "");
+    // Saved poses send just the photo id; build Unsplash's documented download endpoint for it.
+    const photoId = String(body?.photoId ?? "");
+    if (!downloadLocation && /^[\w-]{1,64}$/.test(photoId)) {
+      downloadLocation = `${API.replace(/\/$/, "")}/photos/${photoId}/download`;
+    }
   } catch {
     return NextResponse.json({ error: "Bad request." }, { status: 400 });
   }
