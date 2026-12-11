@@ -1,0 +1,68 @@
+/* Sketchbook theme tokens. Light = cream paper, dark = charcoal toned paper. */
+:root {
+  --font-hand: "Caveat";
+  --font-body: "Nunito";
+  --paper: #f6f0e3;
+  --paper-raised: #fffbf2;
+  --ink: #2e2a26;
+  --graphite: #6b645b;
+  --rule: #e9dfcb;
+  --margin-line: #e8b4a4;
+  --grain: rgba(120, 100, 70, 0.07);
+  --button-bg: #2e2a26;
+  --button-text: #fff9ec;
+
+  --flame-orange: #f08a3c;
+  --flame-red: #e0482f;
+  --flame-purple: #9b6be8;
+  --flame-gold: #e9c25a;
+
+  --wobble: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  --wobble-alt: 15px 225px 15px 255px / 255px 15px 225px 15px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1e1d1b;
+    --paper-raised: #262522;
+    --ink: #ede6d8;
+    --graphite: #b3ac9f;
+    --rule: #2c2a27;
+    --margin-line: #5a3a33;
+    --grain: rgba(255, 245, 225, 0.05);
+    --button-bg: #ede6d8;
+    --button-text: #1e1d1b;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--paper);
+  background-image: radial-gradient(var(--grain) 1px, transparent 1px);
+  background-size: 6px 6px;
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-hand), cursive;
+  font-weight: 700;
+  line-height: 1;
+}
+
+a {
+  color: inherit;
+}
