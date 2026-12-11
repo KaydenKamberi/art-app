@@ -20,6 +20,16 @@ Cozy paper sketchbook. Light mode = cream paper (`--paper`), dark mode = charcoa
 
 Next.js App Router + TypeScript on Vercel Hobby. Supabase (Auth with public sign-up disabled, Postgres with Row Level Security, private storage bucket with signed URLs). Unsplash API for reference photos (Pexels paused new API keys), with a cached batch per session and a small curated fallback set. Tutorials are a hand-picked list of YouTube video IDs.
 
+## Status
+
+All 16 checkpoints are built. Easy edits:
+- Tutorials: `src/lib/tutorials.ts` (YouTube IDs)
+- Daily prompts: `src/lib/prompts.ts`
+- Gesture photo categories: `src/lib/references.ts`
+- Database setup for a new Supabase project: run `supabase/migrations/0001`, `0002`, `0003` in order.
+
+Testing approach used so far: Playwright against a local fake Supabase + fake Unsplash (no network to either from the build sandbox), SQL checked on PGlite with no automatic grants (like new Supabase projects).
+
 ## Checkpoints
 
 1. Hello world live — blank app deployed to Vercel, opens on computer and phone.

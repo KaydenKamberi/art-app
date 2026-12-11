@@ -102,3 +102,55 @@ a {
   .gesture-ring { width: 120px; height: 120px; }
   .gesture-controls { gap: 10px !important; }
 }
+
+/* App navigation: bottom bar on phones, top bar on computers */
+.app-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 12px;
+  background: var(--paper);
+  border-bottom: 2px solid var(--ink);
+}
+.app-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+  color: var(--graphite);
+  border-radius: var(--wobble);
+}
+.app-nav-item[aria-current="page"] { color: var(--ink); font-weight: 800; background: var(--paper-raised); outline: 2px solid var(--ink); }
+.app-nav-item:focus-visible { outline: 3px solid var(--flame-orange); }
+
+@media (max-width: 700px) {
+  .app-nav {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    justify-content: space-around;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    border-bottom: 0;
+    border-top: 2px solid var(--ink);
+  }
+  .app-nav-item { flex-direction: column; gap: 2px; min-width: 60px; padding: 4px 6px; font-size: 12px; justify-content: center; }
+  .app-nav-item[aria-current="page"] { outline: none; background: transparent; }
+  .app-content { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+}
+
+@keyframes loading-draw { 0% { stroke-dashoffset: 1; } 60%, 100% { stroke-dashoffset: 0; } }
+.loading-flame path { stroke-dasharray: 1; animation: loading-draw 1.4s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .loading-flame path { animation: none; stroke-dasharray: none; } }
+
+/* Focus mode: hide the nav bar while a practice session is running */
+body[data-focus="1"] .app-nav { display: none; }
+@media (max-width: 700px) { body[data-focus="1"] .app-content { padding-bottom: env(safe-area-inset-bottom); } }

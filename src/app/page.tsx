@@ -3,7 +3,6 @@ import { Flame } from "@/components/flame";
 import { loadStreak } from "@/lib/streak-data";
 import { addDays, nextTier } from "@/lib/streak";
 import { promptAction, promptForDay, promptHref } from "@/lib/prompts";
-import { signOut } from "./login/actions";
 
 export const dynamic = "force-dynamic";
 
@@ -125,11 +124,6 @@ export default async function Home() {
         </Link>
       </div>
 
-      <form action={signOut} style={{ textAlign: "center" }}>
-        <button type="submit" style={{ minHeight: 44, padding: "0 18px", font: "700 14px var(--font-body), sans-serif", color: "var(--graphite)", background: "transparent", border: 0, textDecoration: "underline", cursor: "pointer" }}>
-          Log out
-        </button>
-      </form>
     </main>
   );
 }

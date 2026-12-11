@@ -51,8 +51,7 @@ export default async function StreakPage({ searchParams }: { searchParams: Promi
   if (!data.ok) {
     return (
       <main style={{ maxWidth: 560, margin: "0 auto", padding: "28px 16px" }}>
-        <Link href="/" style={{ fontWeight: 700, color: "var(--graphite)" }}>← Home</Link>
-        <p role="alert" style={{ color: "var(--error)", fontWeight: 700 }}>Couldn&apos;t load your streak: {data.error}. Try reloading.</p>
+          <p role="alert" style={{ color: "var(--error)", fontWeight: 700 }}>Couldn&apos;t load your streak: {data.error}. Try reloading.</p>
       </main>
     );
   }
@@ -79,7 +78,6 @@ export default async function StreakPage({ searchParams }: { searchParams: Promi
 
   return (
     <main style={{ maxWidth: 560, margin: "0 auto", padding: "28px 16px 48px" }}>
-      <Link href="/" style={{ fontWeight: 700, color: "var(--graphite)" }}>← Home</Link>
 
       {justSaved ? (
         <p role="status" style={{ margin: "16px 0 0", textAlign: "center", fontWeight: 800, color: "var(--graphite)" }}>

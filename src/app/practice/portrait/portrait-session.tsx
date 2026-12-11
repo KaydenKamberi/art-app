@@ -6,6 +6,7 @@ import { UNSPLASH_HOME, type Reference } from "@/lib/references";
 import { formatClock } from "@/lib/gesture-timer";
 import { VideoCard } from "@/components/video-card";
 import { TUTORIALS } from "@/lib/tutorials";
+import { useFocusMode } from "@/lib/focus-mode";
 
 const STORAGE_KEY = "portrait-session-v1";
 
@@ -66,6 +67,7 @@ export function PortraitSession() {
   const [now, setNow] = useState(() => Date.now());
   const [imgError, setImgError] = useState(false);
   const tracked = useRef<Set<string>>(new Set());
+  useFocusMode(Boolean(session && !session.done.every(Boolean)));
   const tutorial = TUTORIALS.find((t) => t.id === "kbAd8LPFrn0") ?? TUTORIALS[0];
 
   useEffect(() => {

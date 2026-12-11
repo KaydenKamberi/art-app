@@ -22,6 +22,7 @@ import { FAVORITE_COLUMNS, type FavoriteRow, favoriteFromReference, referenceFro
 import { PlaceholderPose } from "./placeholder-poses";
 import { VideoCard } from "@/components/video-card";
 import { tutorialsFor } from "@/lib/tutorials";
+import { useFocusMode } from "@/lib/focus-mode";
 
 const STORAGE_KEY = "gesture-session-v2";
 const EXTRA_PHOTOS = 10; // spares for "New photo"
@@ -126,6 +127,7 @@ export function GestureSession({
   const chime = useChime();
   const lastIndex = useRef<number | null>(null);
   const tracked = useRef<Set<string>>(new Set());
+  useFocusMode(Boolean(state && state.status !== "done"));
 
   useEffect(() => {
     setResumable(readSaved());
