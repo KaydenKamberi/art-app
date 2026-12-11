@@ -103,9 +103,16 @@ const chip = (selected: boolean): React.CSSProperties => ({
 
 const secondsLabel = (s: number) => (s < 60 ? `${s} sec` : `${s / 60} min`);
 
-export function GestureSession() {
-  const [settings, setSettings] = useState<SessionSettings>({ poses: 5, secondsPerPose: 60 });
-  const [category, setCategory] = useState<string>("mixed");
+export function GestureSession({
+  preset,
+}: {
+  preset?: { category?: string; poses?: number; secondsPerPose?: number };
+}) {
+  const [settings, setSettings] = useState<SessionSettings>({
+    poses: preset?.poses ?? 5,
+    secondsPerPose: preset?.secondsPerPose ?? 60,
+  });
+  const [category, setCategory] = useState<string>(preset?.category ?? "mixed");
   const [state, setState] = useState<TimerState | null>(null);
   const [photos, setPhotos] = useState<Photos | null>(null);
   const [loading, setLoading] = useState(false);

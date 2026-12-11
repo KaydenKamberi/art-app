@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Flame } from "@/components/flame";
 import { loadStreak } from "@/lib/streak-data";
 import { addDays, nextTier } from "@/lib/streak";
+import { promptAction, promptForDay, promptHref } from "@/lib/prompts";
 import { signOut } from "./login/actions";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,7 @@ export default async function Home() {
   const [y, m, d] = today.split("-").map(Number);
   const dateLabel = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
   const last7 = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
+  const prompt = promptForDay(today);
 
   return (
     <main style={{ maxWidth: 560, margin: "0 auto", padding: "28px 16px 40px", display: "grid", gap: 22 }}>
@@ -66,7 +68,21 @@ export default async function Home() {
         <p role="alert" style={{ color: "var(--error)", fontWeight: 700, margin: 0 }}>Couldn&apos;t load your streak: {data.error}</p>
       )}
 
-      <Link href="/journal/new" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, minHeight: 56, fontWeight: 800, fontSize: 17, textDecoration: "none", color: "var(--button-text)", background: "var(--button-bg)", borderRadius: "var(--wobble)" }}>
+      <section aria-labelledby="prompt-title" style={{ position: "relative", marginTop: 6 }}>
+        <div aria-hidden="true" style={{ position: "absolute", top: -12, left: "50%", width: 92, height: 24, marginLeft: -46, background: "rgba(155,190,170,0.75)", transform: "rotate(-3deg)", zIndex: 1 }} />
+        <div style={{ ...card, padding: "22px 18px 18px", transform: "rotate(-0.8deg)" }}>
+          <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--graphite)" }}>
+            Today&apos;s prompt{data.ok && data.info.drewToday ? " · done for today" : ""}
+          </div>
+          <h2 id="prompt-title" style={{ fontSize: 32, margin: "6px 0 4px", lineHeight: 1.05 }}>{prompt.text}</h2>
+          <p style={{ margin: "0 0 14px", fontSize: 14, color: "var(--graphite)" }}>{prompt.detail}</p>
+          <Link href={promptHref(prompt)} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 50, fontWeight: 800, fontSize: 16, textDecoration: "none", color: "var(--button-text)", background: "var(--button-bg)", borderRadius: "var(--wobble)" }}>
+            {promptAction(prompt)}
+          </Link>
+        </div>
+      </section>
+
+      <Link href="/journal/new" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, minHeight: 52, fontWeight: 800, fontSize: 16, textDecoration: "none", color: "var(--ink)", background: "var(--paper-raised)", border: "2px solid var(--ink)", borderRadius: "var(--wobble-alt)" }}>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
           <circle cx="12" cy="13" r="3.5" />

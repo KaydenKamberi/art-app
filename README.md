@@ -33,3 +33,4 @@ Built in 16 checkpoints, in order. See `CLAUDE.md` for the list and the project 
 - [x] Checkpoint 10 — Unsplash references
 - [x] Checkpoint 11 — Reference favorites
 - [x] Checkpoint 12 — Tutorials
+- [x] Checkpoint 13 — Daily prompt
