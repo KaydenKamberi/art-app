@@ -43,6 +43,10 @@ export async function middleware(request: NextRequest) {
   }
 
   if (!user && !isPublic) {
+    // API calls get a plain "not logged in" answer instead of the login page.
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json({ error: "Log in first." }, { status: 401 });
+    }
     return redirectKeepingCookies(request, "/login", response);
   }
 

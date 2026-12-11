@@ -16,18 +16,26 @@ import {
   sessionMinutes,
   startSession,
 } from "@/lib/gesture-timer";
+import { REFERENCE_CATEGORIES, UNSPLASH_HOME, type Reference } from "@/lib/references";
 import { PlaceholderPose } from "./placeholder-poses";
 
-const STORAGE_KEY = "gesture-session-v1";
-type Saved = { settings: SessionSettings; state: TimerState; savedAt: number };
+const STORAGE_KEY = "gesture-session-v2";
+const EXTRA_PHOTOS = 10; // spares for "New photo"
+
+type Photos = {
+  assigned: (Reference | null)[]; // photo shown for each pose (null = placeholder figure)
+  queue: Reference[]; // spares
+  source: "unsplash" | "fallback";
+  reason: string | null;
+};
+type Saved = { settings: SessionSettings; category: string; state: TimerState; photos: Photos; savedAt: number };
 
 function readSaved(): Saved | null {
   try {
     const raw = sessionStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const saved = JSON.parse(raw) as Saved;
-    // Forget sessions older than 3 hours.
-    if (!saved?.settings || !saved?.state || Date.now() - saved.savedAt > 3 * 3600_000) return null;
+    if (!saved?.settings || !saved?.state || !saved?.photos || Date.now() - saved.savedAt > 3 * 3600_000) return null;
     return saved.state.status === "done" ? null : saved;
   } catch {
     return null;
@@ -42,7 +50,14 @@ function writeSaved(saved: Saved | null) {
   }
 }
 
-// A short soft "tick" when the pose changes. Created on demand after a click, so browsers allow it.
+function fallbackMessage(reason: string | null) {
+  if (reason === "rate-limited") return "Unsplash is taking a breather (too many requests this hour). Using practice figures for now.";
+  if (reason === "missing-key") return "The Unsplash key isn't set up on the server. Using practice figures for now.";
+  if (reason === "no-results") return "No good poses came back for that category. Using practice figures for now.";
+  return "Couldn't reach Unsplash. Using practice figures for now.";
+}
+
+// A short soft "tick" when the pose changes. Created after a click, so browsers allow it.
 function useChime() {
   const ctx = useRef<AudioContext | null>(null);
   const unlock = useCallback(() => {
@@ -86,14 +101,18 @@ const secondsLabel = (s: number) => (s < 60 ? `${s} sec` : `${s / 60} min`);
 
 export function GestureSession() {
   const [settings, setSettings] = useState<SessionSettings>({ poses: 5, secondsPerPose: 60 });
+  const [category, setCategory] = useState<string>("mixed");
   const [state, setState] = useState<TimerState | null>(null);
+  const [photos, setPhotos] = useState<Photos | null>(null);
+  const [loading, setLoading] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const [sound, setSound] = useState(true);
   const [resumable, setResumable] = useState<Saved | null>(null);
+  const [imgError, setImgError] = useState(false);
   const chime = useChime();
   const lastIndex = useRef<number | null>(null);
+  const tracked = useRef<Set<string>>(new Set());
 
-  // Offer to resume a session that was interrupted by a refresh.
   useEffect(() => {
     setResumable(readSaved());
   }, []);
@@ -114,23 +133,75 @@ export function GestureSession() {
     };
   }, [state, settings]);
 
-  // Save progress and chime when the pose changes.
+  // Save progress; chime when the pose changes.
   useEffect(() => {
-    if (!state) return;
-    writeSaved(state.status === "done" ? null : { settings, state, savedAt: Date.now() });
+    if (!state || !photos) return;
+    writeSaved(state.status === "done" ? null : { settings, category, state, photos, savedAt: Date.now() });
     if (lastIndex.current !== null && lastIndex.current !== state.index && sound) chime.play();
+    if (lastIndex.current !== state.index) setImgError(false);
     lastIndex.current = state.index;
-  }, [state, settings, sound, chime]);
+  }, [state, photos, settings, category, sound, chime]);
 
-  const begin = (s: SessionSettings, st?: TimerState) => {
+  const current = state && photos && state.status !== "done" ? photos.assigned[state.index] ?? null : null;
+
+  // Tell Unsplash when a photo is actually used for a pose (their guideline), once per photo.
+  useEffect(() => {
+    if (!current || tracked.current.has(current.id)) return;
+    tracked.current.add(current.id);
+    void fetch("/api/references/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ downloadLocation: current.downloadLocation }),
+    }).catch(() => {});
+  }, [current]);
+
+  // Preload the next pose's photo so it appears instantly.
+  useEffect(() => {
+    if (!state || !photos) return;
+    const upcoming = photos.assigned[state.index + 1];
+    if (upcoming) {
+      const img = new Image();
+      img.src = upcoming.imageUrl;
+    }
+  }, [state, photos]);
+
+  async function begin() {
     chime.unlock();
+    setLoading(true);
+    let batch: Photos;
+    try {
+      const res = await fetch(`/api/references?category=${encodeURIComponent(category)}&count=${settings.poses + EXTRA_PHOTOS}`);
+      const body = await res.json();
+      const list: Reference[] = res.ok ? body.photos ?? [] : [];
+      batch = {
+        assigned: Array.from({ length: settings.poses }, (_, i) => list[i] ?? null),
+        queue: list.slice(settings.poses),
+        source: list.length ? "unsplash" : "fallback",
+        reason: list.length ? null : body?.reason ?? "unavailable",
+      };
+    } catch {
+      batch = { assigned: Array.from({ length: settings.poses }, () => null), queue: [], source: "fallback", reason: "unavailable" };
+    }
     const t = Date.now();
-    setSettings(s);
+    setPhotos(batch);
     setNow(t);
     lastIndex.current = null;
-    setState(st ? catchUp(st, t, s) : startSession(t, s));
+    setState(startSession(t, settings));
     setResumable(null);
-  };
+    setLoading(false);
+  }
+
+  function resumeSaved(saved: Saved) {
+    chime.unlock();
+    const t = Date.now();
+    setSettings(saved.settings);
+    setCategory(saved.category);
+    setPhotos(saved.photos);
+    setNow(t);
+    lastIndex.current = null;
+    setState(catchUp(saved.state, t, saved.settings));
+    setResumable(null);
+  }
 
   const togglePause = useCallback(() => {
     const t = Date.now();
@@ -146,8 +217,16 @@ export function GestureSession() {
     writeSaved(null);
     setState({ status: "done", index: state?.index ?? 0 });
   };
+  // Swap the current pose's photo for a spare (keeps the timer going).
+  const newPhoto = () => {
+    if (!state || !photos || photos.queue.length === 0) return;
+    const [replacement, ...rest] = photos.queue;
+    const assigned = [...photos.assigned];
+    assigned[state.index] = replacement;
+    setPhotos({ ...photos, assigned, queue: rest });
+    setImgError(false);
+  };
 
-  // Keyboard on a computer: Space pauses, right arrow skips.
   useEffect(() => {
     if (!state || state.status === "done") return;
     const onKey = (e: KeyboardEvent) => {
@@ -167,12 +246,21 @@ export function GestureSession() {
           <div role="status" style={{ padding: 14, background: "var(--paper-raised)", border: "2px solid var(--ink)", borderRadius: "var(--wobble-alt)", display: "grid", gap: 10 }}>
             <strong>You left a session in progress: pose {resumable.state.index + 1} of {resumable.settings.poses}.</strong>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-              <button type="button" style={chip(true)} onClick={() => begin(resumable.settings, resumable.state)}>Resume it</button>
+              <button type="button" style={chip(true)} onClick={() => resumeSaved(resumable)}>Resume it</button>
               <button type="button" style={chip(false)} onClick={() => { writeSaved(null); setResumable(null); }}>Start fresh</button>
             </div>
           </div>
         ) : null}
 
+        <div style={{ display: "grid", gap: 8 }}>
+          <span style={{ fontWeight: 800 }} id="cat-label">What kind of poses?</span>
+          <div role="group" aria-labelledby="cat-label" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {REFERENCE_CATEGORIES.map((c) => (
+              <button key={c.value} type="button" aria-pressed={category === c.value} style={chip(category === c.value)}
+                onClick={() => setCategory(c.value)}>{c.label}</button>
+            ))}
+          </div>
+        </div>
         <div style={{ display: "grid", gap: 8 }}>
           <span style={{ fontWeight: 800 }} id="poses-label">How many poses?</span>
           <div role="group" aria-labelledby="poses-label" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -198,9 +286,9 @@ export function GestureSession() {
         <p style={{ margin: 0, color: "var(--graphite)" }}>
           About {sessionMinutes(settings)} min total. Tip: line of action first, then rough shapes. No details.
         </p>
-        <button type="button" onClick={() => begin(settings)}
-          style={{ minHeight: 56, font: "800 18px var(--font-body), sans-serif", color: "var(--button-text)", background: "var(--button-bg)", border: 0, borderRadius: "var(--wobble)", cursor: "pointer" }}>
-          Start practice
+        <button type="button" onClick={begin} disabled={loading}
+          style={{ minHeight: 56, font: "800 18px var(--font-body), sans-serif", color: "var(--button-text)", background: "var(--button-bg)", border: 0, borderRadius: "var(--wobble)", cursor: loading ? "wait" : "pointer", opacity: loading ? 0.7 : 1 }}>
+          {loading ? "Finding poses…" : "Start practice"}
         </button>
       </div>
     );
@@ -220,7 +308,7 @@ export function GestureSession() {
           style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: 56, width: "100%", fontWeight: 800, fontSize: 17, textDecoration: "none", color: "var(--button-text)", background: "var(--button-bg)", borderRadius: "var(--wobble)" }}>
           Add this sketch
         </Link>
-        <button type="button" onClick={() => setState(null)} style={{ ...chip(false), width: "100%" }}>Practice again</button>
+        <button type="button" onClick={() => { setState(null); setPhotos(null); }} style={{ ...chip(false), width: "100%" }}>Practice again</button>
       </div>
     );
   }
@@ -232,16 +320,45 @@ export function GestureSession() {
   const R = 50;
   const C = 2 * Math.PI * R;
   const paused = state.status === "paused";
+  const showPhoto = current && !imgError;
 
   return (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 24, alignItems: "flex-start" }}>
       <div style={{ flex: "999 1 420px", minWidth: 0, display: "grid", gap: 8 }}>
+        {photos?.source === "fallback" ? (
+          <p role="status" style={{ margin: 0, fontWeight: 700, color: "var(--graphite)" }}>{fallbackMessage(photos.reason)}</p>
+        ) : null}
         <div className="gesture-stage" style={{ background: "#2a2926", border: "2px solid var(--ink)", overflow: "hidden" }}>
-          <PlaceholderPose index={state.index} />
+          {showPhoto ? (
+            // eslint-disable-next-line @next/next/no-img-element -- Unsplash requires hotlinked image URLs
+            <img
+              key={current.id}
+              src={current.imageUrl}
+              alt={current.alt}
+              onError={() => setImgError(true)}
+              style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }}
+            />
+          ) : (
+            <PlaceholderPose index={state.index} />
+          )}
         </div>
-        <p style={{ margin: 0, fontSize: 13, color: "var(--graphite)" }}>
-          Placeholder poses for now. Real reference photos arrive in the next update. Red dashes show the line of action.
-        </p>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", fontSize: 13, color: "var(--graphite)" }}>
+          {showPhoto ? (
+            <span>
+              Photo by{" "}
+              <a href={current.photographerUrl} target="_blank" rel="noopener noreferrer">{current.photographerName}</a>{" "}
+              on <a href={UNSPLASH_HOME} target="_blank" rel="noopener noreferrer">Unsplash</a>
+            </span>
+          ) : (
+            <span>{imgError ? "That photo didn't load, so here's a practice figure. " : ""}Red dashes show the line of action.</span>
+          )}
+          {photos && photos.source === "unsplash" ? (
+            <button type="button" onClick={newPhoto} disabled={photos.queue.length === 0}
+              style={{ minHeight: 40, padding: "0 12px", font: "700 14px var(--font-body), sans-serif", color: "var(--ink)", background: "transparent", border: "2px solid var(--ink)", borderRadius: "var(--wobble-alt)", cursor: photos.queue.length ? "pointer" : "default", opacity: photos.queue.length ? 1 : 0.5 }}>
+              {photos.queue.length ? "New photo" : "No more spares"}
+            </button>
+          ) : null}
+        </div>
       </div>
 
       <aside className="gesture-controls" style={{ flex: "1 1 280px", display: "grid", gap: 16, justifyItems: "center" }}>
