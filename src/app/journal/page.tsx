@@ -23,7 +23,12 @@ function formatDate(isoDate: string) {
   });
 }
 
-export default async function JournalPage() {
+export default async function JournalPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ deleted?: string }>;
+}) {
+  const { deleted } = await searchParams;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("sketches")
@@ -75,6 +80,9 @@ export default async function JournalPage() {
         </Link>
       </div>
 
+      {deleted ? (
+        <p role="status" style={{ margin: "0 0 16px", fontWeight: 700, color: "var(--graphite)" }}>Sketch deleted.</p>
+      ) : null}
       {error ? (
         <p role="alert" style={{ color: "var(--error)", fontWeight: 700 }}>
           Couldn&apos;t load your sketches: {error.message}
@@ -90,6 +98,7 @@ export default async function JournalPage() {
             const src = path ? urlByPath.get(path) : undefined;
             return (
               <li key={s.id} style={{ background: "var(--paper-raised)", border: "1.5px solid var(--rule)", padding: 8 }}>
+                <Link href={`/journal/${s.id}`} style={{ display: "block", textDecoration: "none", color: "inherit" }}>
                 {src ? (
                   // eslint-disable-next-line @next/next/no-img-element -- signed private URLs
                   <img src={src} alt={`Sketch from ${formatDate(s.drawing_date)}`} style={{ width: "100%", aspectRatio: "3 / 4", objectFit: "cover", display: "block" }} />
@@ -101,6 +110,7 @@ export default async function JournalPage() {
                 <div style={{ fontFamily: "var(--font-hand), cursive", fontSize: 20, paddingTop: 4 }}>
                   {formatDate(s.drawing_date)}
                 </div>
+                </Link>
               </li>
             );
           })}

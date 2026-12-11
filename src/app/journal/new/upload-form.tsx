@@ -23,6 +23,8 @@ import {
   rotateCrop,
 } from "@/lib/image";
 import { PhotoEditor } from "./photo-editor";
+import { DetailsFields } from "../details-fields";
+import { defaultDetails, validateDetails, type SketchDetails } from "@/lib/journal";
 
 type Phase = "pick" | "loading" | "edit" | "saving";
 
@@ -63,6 +65,7 @@ export function UploadForm() {
   const [crop, setCrop] = useState<Crop>(FULL_CROP);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [details, setDetails] = useState<SketchDetails>(defaultDetails);
 
   const saving = phase === "saving";
 
@@ -85,6 +88,7 @@ export function UploadForm() {
       setImg(loaded);
       setRotation(0);
       setCrop(FULL_CROP);
+      setDetails(defaultDetails());
       setPhase("edit");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't open that photo.");
@@ -100,6 +104,11 @@ export function UploadForm() {
   async function save() {
     if (!img || saving) return;
     setError(null);
+    const checked = validateDetails(details);
+    if (!checked.ok) {
+      setError(checked.error);
+      return;
+    }
     setPhase("saving");
     setProgress(0);
 
@@ -152,7 +161,11 @@ export function UploadForm() {
         id: sketchId,
         storage_path: fullPath,
         thumbnail_path: thumbPath,
-        practice_type: "free",
+        drawing_date: checked.value.drawing_date,
+        practice_type: checked.value.practice_type,
+        tags: checked.value.tags,
+        minutes_spent: checked.value.minutes_spent,
+        note: checked.value.note || null,
       });
       if (insertError) {
         throw new Error(`Couldn't save the journal entry: ${insertError.message}`);
@@ -165,9 +178,8 @@ export function UploadForm() {
       if (uploaded.length && supabase) {
         await supabase.storage.from(SKETCH_BUCKET).remove(uploaded).catch(() => {});
       }
-      setError(
-        `${e instanceof Error ? e.message : "Something went wrong."} Your photo is still here, so you can try again.`,
-      );
+      const reason = (e instanceof Error ? e.message : "Something went wrong.").trim();
+      setError(`${/[.!?]$/.test(reason) ? reason : `${reason}.`} Your photo is still here, so you can try again.`);
       setPhase("edit");
     }
   }
@@ -221,6 +233,9 @@ export function UploadForm() {
               Reset crop
             </button>
           </div>
+
+          <h2 style={{ fontSize: 30, margin: "10px 0 0" }}>About this sketch</h2>
+          <DetailsFields value={details} onChange={setDetails} disabled={saving} />
 
           {saving ? (
             <div role="status" aria-live="polite" style={{ display: "grid", gap: 6 }}>
