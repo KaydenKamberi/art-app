@@ -1,0 +1,45 @@
+// Hand-picked tutorial videos (YouTube IDs). Edit this list to add or remove videos.
+
+export type TutorialCategory = "gesture" | "portrait" | "shading";
+
+export type Tutorial = {
+  id: string; // YouTube video ID
+  title: string;
+  creator: string;
+  category: TutorialCategory;
+  why: string; // one line on why it's here
+};
+
+export const TUTORIAL_CATEGORIES: { value: TutorialCategory; label: string }[] = [
+  { value: "gesture", label: "Gesture drawing" },
+  { value: "portrait", label: "Drawing the head" },
+  { value: "shading", label: "Block-in & shadows" },
+];
+
+export const TUTORIALS: Tutorial[] = [
+  { id: "74HR59yFZ7Y", title: "How to Draw Gesture", creator: "Proko", category: "gesture",
+    why: "The classic intro: what gesture is and how to capture a pose fast." },
+  { id: "tSyGOZjTs5A", title: "The 16 Line Gesture Method", creator: "Proko", category: "gesture",
+    why: "Curves through head, spine, pelvis and limbs instead of outlines." },
+  { id: "c_0xzTOAjs0", title: "The Easy Way to Draw Hard Poses", creator: "Proko", category: "gesture",
+    why: "Finding the flow in tricky, foreshortened poses." },
+  { id: "1EPNYWeEf1U", title: "How to Draw the Head from Any Angle", creator: "Proko", category: "portrait",
+    why: "The Loomis method: a simple structure for the head before any shading." },
+  { id: "wAOldLWIDSM", title: "Quickly Draw Heads with the Loomis Method", creator: "Proko", category: "portrait",
+    why: "Faster, looser Loomis heads from different angles." },
+  { id: "ZDUqCEzERr4", title: "Draw with Dorian #3: Portrait Block-In", creator: "Dorian Iten", category: "shading",
+    why: "A pencil portrait from photo reference, starting with an accurate block-in." },
+  { id: "kbAd8LPFrn0", title: "Realistic Portrait: Shadow Blocking for Beginners", creator: "ZonVas", category: "shading",
+    why: "Block in the big shadow shapes first, the same idea as your method." },
+  { id: "vMr6eimcolc", title: "How to Shade Basic Forms", creator: "The Virtual Instructor", category: "shading",
+    why: "Light, core shadow and cast shadow on simple shapes, then apply it to faces." },
+];
+
+export const tutorialThumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+export const tutorialUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
+// youtube-nocookie: no tracking cookies until the video is played.
+export const tutorialEmbed = (id: string) => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+
+export function tutorialsFor(category: TutorialCategory) {
+  return TUTORIALS.filter((t) => t.category === category);
+}

@@ -93,6 +93,10 @@ export default async function Home() {
           <span style={{ fontWeight: 800, fontSize: 16 }}>Streak</span>
           <span style={{ fontSize: 13, color: "var(--graphite)" }}>{data.ok ? `Best: ${data.info.best} days` : "Calendar"}</span>
         </Link>
+        <Link href="/tutorials" style={{ ...card, display: "grid", gap: 4, padding: 14, minHeight: 88, textDecoration: "none", color: "inherit", borderRadius: "var(--wobble)", gridColumn: "1 / -1" }}>
+          <span style={{ fontWeight: 800, fontSize: 16 }}>Tutorials</span>
+          <span style={{ fontSize: 13, color: "var(--graphite)" }}>Gesture, heads, and block-in shading</span>
+        </Link>
       </div>
 
       <form action={signOut} style={{ textAlign: "center" }}>

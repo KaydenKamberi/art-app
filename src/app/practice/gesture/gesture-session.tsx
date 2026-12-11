@@ -20,6 +20,8 @@ import { REFERENCE_CATEGORIES, UNSPLASH_HOME, type Reference } from "@/lib/refer
 import { createClient } from "@/lib/supabase/client";
 import { FAVORITE_COLUMNS, type FavoriteRow, favoriteFromReference, referenceFromFavorite } from "@/lib/favorites";
 import { PlaceholderPose } from "./placeholder-poses";
+import { VideoCard } from "@/components/video-card";
+import { tutorialsFor } from "@/lib/tutorials";
 
 const STORAGE_KEY = "gesture-session-v2";
 const EXTRA_PHOTOS = 10; // spares for "New photo"
@@ -308,6 +310,24 @@ export function GestureSession() {
             </div>
           </div>
         ) : null}
+
+        <details style={{ background: "var(--paper-raised)", border: "2px solid var(--ink)", borderRadius: "var(--wobble-alt)", padding: "4px 14px" }}>
+          <summary style={{ minHeight: 44, display: "flex", alignItems: "center", fontWeight: 800, cursor: "pointer" }}>
+            What is gesture drawing?
+          </summary>
+          <div style={{ display: "grid", gap: 12, padding: "4px 0 14px" }}>
+            <p style={{ margin: 0 }}>
+              A quick sketch, 30 seconds to a few minutes, that catches the <strong>movement</strong> of a pose, not the details.
+            </p>
+            <ol style={{ margin: 0, paddingLeft: 20, lineHeight: 1.5 }}>
+              <li>One flowing line for the spine: the <strong>line of action</strong>.</li>
+              <li>Rough shapes for the head, ribcage and hips.</li>
+              <li>Quick lines for arms and legs. Stop when the time&apos;s up.</li>
+            </ol>
+            <VideoCard tutorial={tutorialsFor("gesture")[0]} />
+            <Link href="/tutorials" style={{ fontWeight: 700 }}>More tutorials</Link>
+          </div>
+        </details>
 
         <div style={{ display: "grid", gap: 8 }}>
           <span style={{ fontWeight: 800 }} id="cat-label">What kind of poses?</span>
