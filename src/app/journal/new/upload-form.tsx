@@ -24,7 +24,7 @@ import {
 } from "@/lib/image";
 import { PhotoEditor } from "./photo-editor";
 import { DetailsFields } from "../details-fields";
-import { defaultDetails, validateDetails, type SketchDetails } from "@/lib/journal";
+import { defaultDetails, todayInLA, validateDetails, type SketchDetails } from "@/lib/journal";
 
 type Phase = "pick" | "loading" | "edit" | "saving";
 
@@ -171,7 +171,8 @@ export function UploadForm() {
         throw new Error(`Couldn't save the journal entry: ${insertError.message}`);
       }
 
-      router.push("/journal");
+      // Sketches for today go to the streak page so the flame can celebrate.
+      router.push(checked.value.drawing_date === todayInLA() ? "/streak?from=save" : "/journal");
       router.refresh();
     } catch (e) {
       // Don't leave photos behind that the journal doesn't know about.
