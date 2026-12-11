@@ -5,6 +5,9 @@ import { zip, type Zippable } from "fflate";
 import { createClient } from "@/lib/supabase/client";
 import { SKETCH_BUCKET } from "@/lib/sketches";
 import { todayInLA } from "@/lib/journal";
+import { fetchAllRows } from "@/lib/fetch-all";
+
+const PHOTOS_PER_PART = 150; // keeps memory low enough for a phone
 
 type Phase =
   | { kind: "idle" }
@@ -75,73 +78,83 @@ export function BackupPanel() {
     setBackup({ kind: "working", label: "Reading your journal…", done: 0, total: 0 });
     try {
       const supabase = createClient();
-      const [sketches, favorites, tutorials] = await Promise.all([
-        supabase.from("sketches").select("*").order("drawing_date", { ascending: true }).limit(20000),
-        supabase.from("reference_favorites").select("*").limit(5000),
-        supabase.from("tutorial_favorites").select("*").limit(5000),
+      type Row = { id: string; drawing_date: string; storage_path: string | null };
+      const [rows, favorites, tutorials] = await Promise.all([
+        fetchAllRows<Row & Record<string, unknown>>(() => supabase.from("sketches").select("*").order("id")),
+        fetchAllRows<Record<string, unknown>>(() => supabase.from("reference_favorites").select("*").order("id")),
+        fetchAllRows<Record<string, unknown>>(() => supabase.from("tutorial_favorites").select("*").order("id")),
       ]);
-      if (sketches.error) throw new Error(`Couldn't read your journal: ${sketches.error.message}`);
-      const rows = sketches.data ?? [];
+      rows.sort((a, b) => a.drawing_date.localeCompare(b.drawing_date));
+      const enc = new TextEncoder();
 
-      const files: Zippable = {
-        "journal.json": new TextEncoder().encode(JSON.stringify(rows, null, 2)),
-        "saved-poses.json": new TextEncoder().encode(JSON.stringify(favorites.data ?? [], null, 2)),
-        "pinned-tutorials.json": new TextEncoder().encode(JSON.stringify(tutorials.data ?? [], null, 2)),
-        "README.txt": new TextEncoder().encode(
-          "Sketch Practice backup\n\njournal.json: every sketch (date, practice, tags, minutes, note).\nphotos/: the full-size photo of each sketch, named by drawing date and id.\nsaved-poses.json and pinned-tutorials.json: your saved references and pinned videos.\n",
-        ),
-      };
-
-      // Full-size photos only (thumbnails can be rebuilt). Signed links in batches of 100.
-      const withPhoto = rows.filter((r) => r.storage_path) as { id: string; drawing_date: string; storage_path: string }[];
-      const photoFolder: Zippable = {};
+      // Full-size photos only (thumbnails can be rebuilt), split into parts so a
+      // phone never holds more than ~150 photos in memory at once.
+      const withPhoto = rows.filter((r): r is Row & { storage_path: string } => Boolean(r.storage_path));
+      const parts = Math.max(1, Math.ceil(withPhoto.length / PHOTOS_PER_PART));
+      const stamp = todayInLA();
       let done = 0;
       let missing = 0;
-      setBackup({ kind: "working", label: "Downloading photos", done, total: withPhoto.length });
-      for (let i = 0; i < withPhoto.length; i += 100) {
-        const batch = withPhoto.slice(i, i + 100);
-        const { data: signed, error } = await supabase.storage.from(SKETCH_BUCKET).createSignedUrls(batch.map((r) => r.storage_path), 600);
-        if (error) throw new Error(`Couldn't reach your photos: ${error.message}`);
-        // Download a few at a time so a phone doesn't stall.
-        for (let j = 0; j < batch.length; j += 4) {
-          await Promise.all(
-            batch.slice(j, j + 4).map(async (row, k) => {
-              const url = signed?.[j + k]?.signedUrl;
-              try {
-                if (!url) throw new Error("no link");
-                const res = await fetch(url);
-                if (!res.ok) throw new Error(String(res.status));
-                photoFolder[`${row.drawing_date}_${row.id.slice(0, 8)}.jpg`] = [new Uint8Array(await res.arrayBuffer()), { level: 0 }];
-              } catch {
-                missing += 1;
-              }
-              done += 1;
-            }),
+      let totalBytes = 0;
+
+      for (let part = 0; part < parts; part++) {
+        const slice = withPhoto.slice(part * PHOTOS_PER_PART, (part + 1) * PHOTOS_PER_PART);
+        const files: Zippable = {};
+        if (part === 0) {
+          files["journal.json"] = enc.encode(JSON.stringify(rows, null, 2));
+          files["saved-poses.json"] = enc.encode(JSON.stringify(favorites, null, 2));
+          files["pinned-tutorials.json"] = enc.encode(JSON.stringify(tutorials, null, 2));
+          files["README.txt"] = enc.encode(
+            `Sketch Practice backup (${stamp})\n\njournal.json: every sketch (date, practice, tags, minutes, note).\nphotos/: the full-size photo of each sketch, named by drawing date and id.${parts > 1 ? ` Photos are split across ${parts} ZIP files.` : ""}\nsaved-poses.json and pinned-tutorials.json: your saved references and pinned videos.\n`,
           );
-          setBackup({ kind: "working", label: "Downloading photos", done, total: withPhoto.length });
         }
+        const photoFolder: Zippable = {};
+        setBackup({ kind: "working", label: parts > 1 ? `Downloading photos (part ${part + 1} of ${parts})` : "Downloading photos", done, total: withPhoto.length });
+        for (let i = 0; i < slice.length; i += 100) {
+          const batch = slice.slice(i, i + 100);
+          const { data: signed, error } = await supabase.storage.from(SKETCH_BUCKET).createSignedUrls(batch.map((r) => r.storage_path), 600);
+          if (error) throw new Error(`Couldn't reach your photos: ${error.message}`);
+          for (let j = 0; j < batch.length; j += 4) {
+            await Promise.all(
+              batch.slice(j, j + 4).map(async (row, k) => {
+                const url = signed?.[j + k]?.signedUrl;
+                try {
+                  if (!url) throw new Error("no link");
+                  const res = await fetch(url);
+                  if (!res.ok) throw new Error(String(res.status));
+                  photoFolder[`${row.drawing_date}_${row.id.slice(0, 8)}.jpg`] = [new Uint8Array(await res.arrayBuffer()), { level: 0 }];
+                } catch {
+                  missing += 1;
+                }
+                done += 1;
+              }),
+            );
+            setBackup({ kind: "working", label: parts > 1 ? `Downloading photos (part ${part + 1} of ${parts})` : "Downloading photos", done, total: withPhoto.length });
+          }
+        }
+        files.photos = photoFolder;
+
+        setBackup({ kind: "working", label: parts > 1 ? `Packing part ${part + 1} of ${parts}…` : "Packing the ZIP…", done: 0, total: 0 });
+        const zipped = await new Promise<Uint8Array>((resolve, reject) =>
+          zip(files, { level: 6 }, (err, data) => (err ? reject(err) : resolve(data))),
+        );
+        const blob = new Blob([zipped as BlobPart], { type: "application/zip" });
+        totalBytes += blob.size;
+        const href = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = href;
+        a.download = parts > 1 ? `sketch-practice-backup-${stamp}-part-${part + 1}-of-${parts}.zip` : `sketch-practice-backup-${stamp}.zip`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(href), 30_000);
+        if (part < parts - 1) await new Promise((r) => setTimeout(r, 800)); // let the browser start each download
       }
-      files.photos = photoFolder;
 
-      setBackup({ kind: "working", label: "Packing the ZIP…", done: 0, total: 0 });
-      const zipped = await new Promise<Uint8Array>((resolve, reject) =>
-        zip(files, { level: 6 }, (err, data) => (err ? reject(err) : resolve(data))),
-      );
-      const blob = new Blob([zipped as BlobPart], { type: "application/zip" });
-      const href = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = href;
-      a.download = `sketch-practice-backup-${todayInLA()}.zip`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(href), 30_000);
-
-      const size = blob.size / 1_048_576;
+      const size = totalBytes / 1_048_576;
       const mb = size < 0.1 ? "under 0.1" : size.toFixed(1);
       setBackup({
         kind: "done",
-        message: `Saved ${rows.length} ${rows.length === 1 ? "sketch" : "sketches"} (${mb} MB).${missing ? ` ${missing} photo${missing === 1 ? "" : "s"} couldn't be downloaded.` : ""} Keep the file somewhere outside this app, like Google Drive or your computer.`,
+        message: `Saved ${rows.length} ${rows.length === 1 ? "sketch" : "sketches"} (${mb} MB${parts > 1 ? ` in ${parts} files; if your browser asks, allow multiple downloads` : ""}).${missing ? ` ${missing} photo${missing === 1 ? "" : "s"} couldn't be downloaded.` : ""} Keep the backup somewhere outside this app, like Google Drive or your computer.`,
       });
     } catch (e) {
       setBackup({ kind: "error", message: e instanceof Error ? e.message : "The backup didn't finish. Try again." });
@@ -158,12 +171,17 @@ export function BackupPanel() {
       const userId = sessionData.session?.user.id;
       if (!userId) throw new Error("You've been logged out. Log in again, then retry.");
 
-      const [files, sketches] = await Promise.all([
+      type PathRow = { storage_path: string | null; thumbnail_path: string | null };
+      const [files, sketches, counted] = await Promise.all([
         listAllFiles(supabase, userId),
-        supabase.from("sketches").select("storage_path, thumbnail_path").limit(20000),
+        fetchAllRows<PathRow>(() => supabase.from("sketches").select("storage_path, thumbnail_path, id").order("id")),
+        supabase.from("sketches").select("id", { count: "exact", head: true }),
       ]);
-      if (sketches.error) throw new Error(`Couldn't read your journal: ${sketches.error.message}`);
-      const used = new Set((sketches.data ?? []).flatMap((r) => [r.storage_path, r.thumbnail_path]).filter(Boolean) as string[]);
+      // Safety check: never delete anything unless every journal entry was read.
+      if (counted.error || counted.count === null || counted.count !== sketches.length) {
+        throw new Error("Couldn't read your whole journal, so nothing was removed. Try again later.");
+      }
+      const used = new Set(sketches.flatMap((r) => [r.storage_path, r.thumbnail_path]).filter(Boolean) as string[]);
       // Skip anything from the last hour: it might be an upload that's still saving.
       const cutoff = Date.now() - 3_600_000;
       const leftover = files.filter((f) => {

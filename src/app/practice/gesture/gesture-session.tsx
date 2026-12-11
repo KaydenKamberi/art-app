@@ -41,7 +41,9 @@ function readSaved(): Saved | null {
     if (!raw) return null;
     const saved = JSON.parse(raw) as Saved;
     if (!saved?.settings || !saved?.state || !saved?.photos || Date.now() - saved.savedAt > 3 * 3600_000) return null;
-    return saved.state.status === "done" ? null : saved;
+    // A running session whose time has fully passed is over; don't offer to resume it.
+    const caught = catchUp(saved.state, Date.now(), saved.settings);
+    return caught.status === "done" ? null : saved;
   } catch {
     return null;
   }

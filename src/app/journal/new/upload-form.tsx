@@ -75,6 +75,7 @@ export function UploadForm({
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [details, setDetails] = useState<SketchDetails>(startDetails);
+  const sketchIdRef = useRef<string | null>(null);
 
   const saving = phase === "saving";
 
@@ -139,6 +140,7 @@ export function UploadForm({
       ]);
 
       const sketchId = crypto.randomUUID();
+      sketchIdRef.current = sketchId;
       const fullPath = sketchPhotoPath(session.user.id, sketchId);
       const thumbPath = sketchThumbPath(session.user.id, sketchId);
       const base = {
@@ -184,9 +186,23 @@ export function UploadForm({
       router.push(checked.value.drawing_date === todayInLA() ? "/streak?from=save" : "/journal");
       router.refresh();
     } catch (e) {
-      // Don't leave photos behind that the journal doesn't know about.
-      if (uploaded.length && supabase) {
-        await supabase.storage.from(SKETCH_BUCKET).remove(uploaded).catch(() => {});
+      // Don't leave photos behind that the journal doesn't know about. But on a bad
+      // connection the save may have gone through even though the reply was lost,
+      // so only delete the photos if the entry really isn't there.
+      if (uploaded.length && supabase && sketchIdRef.current) {
+        const { data: existing, error: checkError } = await supabase
+          .from("sketches")
+          .select("id")
+          .eq("id", sketchIdRef.current)
+          .maybeSingle();
+        if (existing) {
+          router.push("/journal");
+          router.refresh();
+          return;
+        }
+        if (!checkError) {
+          await supabase.storage.from(SKETCH_BUCKET).remove(uploaded).catch(() => {});
+        }
       }
       const reason = (e instanceof Error ? e.message : "Something went wrong.").trim();
       setError(`${/[.!?]$/.test(reason) ? reason : `${reason}.`} Your photo is still here, so you can try again.`);
