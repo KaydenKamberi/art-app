@@ -22,3 +22,4 @@ Then open http://localhost:3000.
 Built in 16 checkpoints, in order. See `CLAUDE.md` for the list and the project rules.
 
 - [x] Checkpoint 1 — Hello world live
+- [x] Checkpoint 2 — Database connected (visit `/status` to check)
