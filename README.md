@@ -1,1 +1,24 @@
-# art-app
+# Sketch Practice (art-app)
+
+A personal drawing practice web app: timed gesture practice, block-in portrait practice, curated tutorials, a phone-first sketch journal and a streak that only counts real drawings.
+
+## Run it locally
+
+```bash
+npm install
+npm run dev
+```
+
+Then open http://localhost:3000.
+
+## Stack
+
+- Next.js (App Router, TypeScript) hosted on Vercel
+- Supabase for login, database and private photo storage (from Checkpoint 2)
+- Unsplash API for gesture reference photos (from Checkpoint 10)
+
+## Progress
+
+Built in 16 checkpoints, in order. See `CLAUDE.md` for the list and the project rules.
+
+- [x] Checkpoint 1 — Hello world live
