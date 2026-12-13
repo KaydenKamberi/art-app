@@ -34,8 +34,8 @@ function TeethTimer({ total, left }: { total: number; left: number }) {
   );
 }
 
-export function FeatureStudySession() {
-  const [feature, setFeature] = useState<FeatureStudy>(FEATURE_STUDIES[0]);
+export function FeatureStudySession({ initial }: { initial?: string }) {
+  const [feature, setFeature] = useState<FeatureStudy>(() => FEATURE_STUDIES.find((f) => f.value === initial) ?? FEATURE_STUDIES[0]);
   const [photos, setPhotos] = useState<Record<string, Photos>>({});
   const [loading, setLoading] = useState(false);
   const [imgError, setImgError] = useState(false);

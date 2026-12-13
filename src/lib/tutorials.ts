@@ -1,6 +1,6 @@
 // Hand-picked tutorial videos (YouTube IDs). Edit this list to add or remove videos.
 
-export type TutorialCategory = "gesture" | "portrait" | "shading";
+export type TutorialCategory = "gesture" | "portrait" | "shading" | "features";
 
 export type Tutorial = {
   id: string; // YouTube video ID
@@ -14,9 +14,14 @@ export const TUTORIAL_CATEGORIES: { value: TutorialCategory; label: string }[] =
   { value: "gesture", label: "Gesture drawing" },
   { value: "portrait", label: "Drawing the head" },
   { value: "shading", label: "Block-in & shadows" },
+  { value: "features", label: "Face features (for gross mode)" },
 ];
 
 export const TUTORIALS: Tutorial[] = [
+  { id: "nWZZ3SFmDS8", title: "How to Draw a Nose: Anatomy and Structure", creator: "Proko", category: "features",
+    why: "Bridge, ball and wings: the parts you'll be pushing in caricatures." },
+  { id: "lb1WrQp2EAI", title: "How to Draw a Nose: Step by Step", creator: "Proko", category: "features",
+    why: "A full nose from block-in to shading. Then make it grosser." },
   { id: "74HR59yFZ7Y", title: "How to Draw Gesture", creator: "Proko", category: "gesture",
     why: "The classic intro: what gesture is and how to capture a pose fast." },
   { id: "tSyGOZjTs5A", title: "The 16 Line Gesture Method", creator: "Proko", category: "gesture",

@@ -2,7 +2,9 @@ import Link from "next/link";
 import { Flame } from "@/components/flame";
 import { loadStreak } from "@/lib/streak-data";
 import { addDays, nextTier } from "@/lib/streak";
-import { promptAction, promptForDay, promptHref } from "@/lib/prompts";
+import { GROSS_PROMPTS, PROMPTS, promptAction, promptForDay, promptHref } from "@/lib/prompts";
+import { cookies } from "next/headers";
+import { MODE_COOKIE, parseMode } from "@/lib/mode";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +25,8 @@ export default async function Home() {
   const [y, m, d] = today.split("-").map(Number);
   const dateLabel = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
   const last7 = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
-  const prompt = promptForDay(today);
+  const gross = parseMode((await cookies()).get(MODE_COOKIE)?.value) === "gross";
+  const prompt = promptForDay(today, gross ? GROSS_PROMPTS : PROMPTS);
 
   return (
     <main style={{ maxWidth: 560, margin: "0 auto", padding: "28px 16px 40px", display: "grid", gap: 22 }}>
@@ -71,7 +74,7 @@ export default async function Home() {
         <div aria-hidden="true" className="tape" style={{ position: "absolute", top: -12, left: "50%", width: 92, height: 24, marginLeft: -46, background: "rgba(155,190,170,0.75)", transform: "rotate(-3deg)", zIndex: 1 }} />
         <div style={{ ...card, padding: "22px 18px 18px", transform: "rotate(-0.8deg)" }}>
           <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--graphite)" }}>
-            Today&apos;s prompt{data.ok && data.info.drewToday ? " · done for today" : ""}
+            {gross ? "Today\u2019s gross prompt" : "Today\u2019s prompt"}{data.ok && data.info.drewToday ? " · done for today" : ""}
           </div>
           <h2 id="prompt-title" style={{ fontSize: 32, margin: "6px 0 4px", lineHeight: 1.05 }}>{prompt.text}</h2>
           <p style={{ margin: "0 0 14px", fontSize: 14, color: "var(--graphite)" }}>{prompt.detail}</p>
@@ -88,6 +91,19 @@ export default async function Home() {
         </svg>
         {data.ok && data.info.drewToday ? "Add another sketch" : "Add today's sketch"}
       </Link>
+
+      {gross ? (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }}>
+          <Link href="/practice/caricature" style={{ ...card, display: "grid", gap: 4, padding: 14, minHeight: 96, textDecoration: "none", color: "inherit", borderRadius: "var(--wobble-alt)", transform: "rotate(-1.5deg)" }}>
+            <span style={{ fontFamily: "var(--font-hand), cursive", fontSize: 24, lineHeight: 1 }}>Caricature</span>
+            <span style={{ fontSize: 13, color: "var(--graphite)" }}>Push it till it&apos;s wrong</span>
+          </Link>
+          <Link href="/practice/features" style={{ ...card, display: "grid", gap: 4, padding: 14, minHeight: 96, textDecoration: "none", color: "inherit", borderRadius: "var(--wobble)", transform: "rotate(1.2deg)" }}>
+            <span style={{ fontFamily: "var(--font-hand), cursive", fontSize: 24, lineHeight: 1 }}>Feature studies</span>
+            <span style={{ fontSize: 13, color: "var(--graphite)" }}>Teeth, bags, veins</span>
+          </Link>
+        </div>
+      ) : null}
 
       <Link href="/practice/gesture" style={{ ...card, display: "flex", alignItems: "center", gap: 14, padding: 14, textDecoration: "none", color: "inherit", borderRadius: "var(--wobble-alt)" }}>
         <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
