@@ -30,6 +30,16 @@ export type CategoryValue = (typeof REFERENCE_CATEGORIES)[number]["value"];
 // Portrait practice uses its own search (not shown as a gesture category).
 export const PORTRAIT_CATEGORY = { value: "portrait", label: "Portraits", query: "portrait face dramatic side lighting" } as const;
 
+// Gross mode: face close-ups for caricature practice and feature studies.
+export const FACE_CATEGORIES = [
+  { value: "caricature", label: "Faces", query: "expressive face close up portrait" },
+  { value: "teeth", label: "Teeth & gums", query: "big smile teeth close up" },
+  { value: "eyebags", label: "Eye bags", query: "tired eyes close up old man" },
+  { value: "wrinkles", label: "Wrinkles", query: "elderly wrinkled face close up" },
+  { value: "noses", label: "Noses", query: "face profile nose close up" },
+  { value: "necks", label: "Necks", query: "neck tendons portrait side" },
+] as const;
+
 export const UTM = "utm_source=sketch_practice&utm_medium=referral";
 
 export function withUtm(url: string) {

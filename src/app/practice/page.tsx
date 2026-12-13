@@ -20,6 +20,8 @@ const OPTIONS = [
     icon: <><circle cx="13" cy="4" r="2" /><path d="M12 7c-1 4-1 6 0 9M12 9l-5 3M12 9l5-2M12 16l-4 6M12 16l5 5" /></> },
   { href: "/practice/portrait", title: "Portrait block-in", text: "Outline, heavy shadows, complex shadows, blend",
     icon: <><ellipse cx="12" cy="11" rx="6" ry="8" /><path d="M12 3c3 2 6 5 6 8s-2 6-6 8z" fill="currentColor" opacity="0.35" /></> },
+  { href: "/practice/caricature", title: "Caricature practice", text: "Push 1–2 features till it looks wrong",
+    icon: <><path d="M12 3c5 0 7 4 7 8 0 5-3 9-7 9s-7-4-7-9c0-4 2-8 7-8z" /><path d="M11 9c1 3 4 5 1 6" /><path d="M8 16c2 2 6 2 8 0" /></> },
   { href: "/practice/favorites", title: "Saved poses", text: "Photos you saved during gesture practice",
     icon: <path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" /> },
   { href: "/tutorials", title: "Tutorials", text: "Gesture, heads, and block-in shading videos",

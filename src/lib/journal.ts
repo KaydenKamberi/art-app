@@ -4,6 +4,8 @@ export const PRACTICE_TYPES = [
   { value: "free", label: "Free drawing" },
   { value: "gesture", label: "Gesture" },
   { value: "portrait", label: "Portrait" },
+  { value: "caricature", label: "Caricature" },
+  { value: "feature", label: "Feature study" },
 ] as const;
 export type PracticeType = (typeof PRACTICE_TYPES)[number]["value"];
 
@@ -16,6 +18,11 @@ export const SUBJECT_TAGS = [
   "objects",
   "places",
   "from imagination",
+  "teeth",
+  "eye bags",
+  "wrinkles",
+  "noses",
+  "necks",
 ] as const;
 
 export const MINUTE_PRESETS = [5, 15, 30, 60] as const;
