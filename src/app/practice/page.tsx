@@ -22,6 +22,8 @@ const OPTIONS = [
     icon: <><ellipse cx="12" cy="11" rx="6" ry="8" /><path d="M12 3c3 2 6 5 6 8s-2 6-6 8z" fill="currentColor" opacity="0.35" /></> },
   { href: "/practice/caricature", title: "Caricature practice", text: "Push 1–2 features till it looks wrong",
     icon: <><path d="M12 3c5 0 7 4 7 8 0 5-3 9-7 9s-7-4-7-9c0-4 2-8 7-8z" /><path d="M11 9c1 3 4 5 1 6" /><path d="M8 16c2 2 6 2 8 0" /></> },
+  { href: "/practice/features", title: "Feature studies", text: "Teeth, eye bags, wrinkles, noses, necks",
+    icon: <><path d="M3 12c4-5 14-5 18 0-4 5-14 5-18 0z" /><circle cx="12" cy="12" r="2.5" /><path d="M6 16c3 3 9 3 12 0" /></> },
   { href: "/practice/favorites", title: "Saved poses", text: "Photos you saved during gesture practice",
     icon: <path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" /> },
   { href: "/tutorials", title: "Tutorials", text: "Gesture, heads, and block-in shading videos",

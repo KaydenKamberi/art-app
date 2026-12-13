@@ -57,12 +57,13 @@ function RotateIcon({ flip }: { flip?: boolean }) {
 export function UploadForm({
   preset,
 }: {
-  preset?: { practice_type?: SketchDetails["practice_type"]; minutes_spent?: number };
+  preset?: { practice_type?: SketchDetails["practice_type"]; minutes_spent?: number; tags?: string[] };
 }) {
   const startDetails = (): SketchDetails => ({
     ...defaultDetails(),
     ...(preset?.practice_type ? { practice_type: preset.practice_type } : {}),
     ...(preset?.minutes_spent ? { minutes_spent: preset.minutes_spent } : {}),
+    ...(preset?.tags?.length ? { tags: preset.tags } : {}),
   });
   const router = useRouter();
   const cameraInput = useRef<HTMLInputElement>(null);
