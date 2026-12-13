@@ -8,15 +8,38 @@ import { VideoCard } from "@/components/video-card";
 import { TUTORIALS } from "@/lib/tutorials";
 import { useFocusMode } from "@/lib/focus-mode";
 
-const STORAGE_KEY = "portrait-session-v1";
+// A practice session with a reference photo, a step checklist and optional step timers.
+// Used by portrait block-in and caricature practice.
+export type StepConfig = {
+  storageKey: string;
+  category: string; // /api/references category
+  practiceType: string; // journal practice type for "Add this sketch"
+  steps: { title: string; minutes: number; tip: string }[];
+  intro: string;
+  startLabel: string;
+  loadingLabel: string;
+  doneLabel: string;
+  anotherLabel: string;
+  stepsHeading: string;
+  noPhotoText: string;
+  tutorialId?: string;
+  tutorialSummary?: string;
+  push?: boolean; // caricature: pick features to exaggerate
+};
 
-// Kayden's block-in method, step by step.
-const STEPS = [
-  { title: "Outline", minutes: 5, tip: "Big shapes only: head, jaw, neck, hairline. Light lines you can erase." },
-  { title: "Block in the heavy shadows", minutes: 10, tip: "Squint. Fill the darkest shapes as flat tone: eye sockets, under the nose, the shadow side." },
-  { title: "Block in the complex shadows", minutes: 10, tip: "Now the smaller, lighter shadows inside the light side: cheek planes, lips, the edge of the nose." },
-  { title: "Blend", minutes: 5, tip: "Soften edges where form turns slowly; keep edges sharp where it turns fast. Don't blend everything." },
-] as const;
+// Features to exaggerate in caricature practice, and how far to push them.
+export const PUSH_FEATURES = ["Gums & teeth", "Neck", "Nose", "Eye bags", "Forehead", "Chin", "Ears", "Cheeks", "Wrinkles", "Lips"];
+export const PUSH_LEVELS = [
+  { label: "A bit", times: "×1.5" },
+  { label: "Gross", times: "×3" },
+  { label: "Unhinged", times: "×5" },
+];
+export function pickFeatures(current: string[] = []): string[] {
+  const pool = PUSH_FEATURES.filter((f) => !current.includes(f));
+  const out: string[] = [];
+  while (out.length < 2 && pool.length) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  return out;
+}
 
 type Session = {
   photos: Reference[];
@@ -25,13 +48,14 @@ type Session = {
   startedAt: number;
   source: "unsplash" | "none";
   reason: string | null;
+  push?: { features: string[]; level: number };
 };
 
 type StepTimer = { step: number; endsAt: number | null; remainingMs: number } | null;
 
-function readSaved(): Session | null {
+function readSaved(key: string): Session | null {
   try {
-    const raw = sessionStorage.getItem(STORAGE_KEY);
+    const raw = sessionStorage.getItem(key);
     if (!raw) return null;
     const s = JSON.parse(raw) as Session;
     if (!s?.done || Date.now() - s.startedAt > 6 * 3600_000) return null;
@@ -40,10 +64,10 @@ function readSaved(): Session | null {
     return null;
   }
 }
-function writeSaved(s: Session | null) {
+function writeSaved(key: string, s: Session | null) {
   try {
-    if (s) sessionStorage.setItem(STORAGE_KEY, JSON.stringify(s));
-    else sessionStorage.removeItem(STORAGE_KEY);
+    if (s) sessionStorage.setItem(key, JSON.stringify(s));
+    else sessionStorage.removeItem(key);
   } catch {
     // Storage blocked: the session still works, it just won't survive a refresh.
   }
@@ -60,7 +84,8 @@ const btn = (dark: boolean): React.CSSProperties => ({
   cursor: "pointer",
 });
 
-export function PortraitSession() {
+export function StepSession({ config }: { config: StepConfig }) {
+  const STEPS = config.steps;
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(false);
   const [timer, setTimer] = useState<StepTimer>(null);
@@ -68,15 +93,15 @@ export function PortraitSession() {
   const [imgError, setImgError] = useState(false);
   const tracked = useRef<Set<string>>(new Set());
   useFocusMode(Boolean(session && !session.done.every(Boolean)));
-  const tutorial = TUTORIALS.find((t) => t.id === "kbAd8LPFrn0") ?? TUTORIALS[0];
+  const tutorial = config.tutorialId ? TUTORIALS.find((t) => t.id === config.tutorialId) : undefined;
 
   useEffect(() => {
-    const saved = readSaved();
+    const saved = readSaved(config.storageKey);
     if (saved) setSession(saved);
-  }, []);
+  }, [config.storageKey]);
   useEffect(() => {
-    writeSaved(session);
-  }, [session]);
+    writeSaved(config.storageKey, session);
+  }, [session, config.storageKey]);
 
   // Step timer ticks off real timestamps (accurate in background tabs).
   useEffect(() => {
@@ -103,14 +128,14 @@ export function PortraitSession() {
     let photos: Reference[] = [];
     let reason: string | null = null;
     try {
-      const res = await fetch("/api/references?category=portrait&count=10");
+      const res = await fetch(`/api/references?category=${encodeURIComponent(config.category)}&count=10`);
       const body = await res.json();
       photos = res.ok ? body.photos ?? [] : [];
       reason = photos.length ? null : body?.reason ?? "unavailable";
     } catch {
       reason = "unavailable";
     }
-    setSession({ photos, index: 0, done: STEPS.map(() => false), startedAt: Date.now(), source: photos.length ? "unsplash" : "none", reason });
+    setSession({ photos, index: 0, done: STEPS.map(() => false), startedAt: Date.now(), source: photos.length ? "unsplash" : "none", reason, push: config.push ? { features: pickFeatures(), level: 1 } : undefined });
     setTimer(null);
     setImgError(false);
     setLoading(false);
@@ -127,16 +152,16 @@ export function PortraitSession() {
     return (
       <div style={{ display: "grid", gap: 18, maxWidth: 620 }}>
         <p style={{ margin: 0, fontSize: 17 }}>
-          Draw one portrait in four steps. You get a reference photo, a checklist, and an optional timer for each step.
+          {config.intro}
         </p>
         <ol style={{ margin: 0, paddingLeft: 22, lineHeight: 1.6 }}>
           {STEPS.map((s) => <li key={s.title}><strong>{s.title}</strong> <span style={{ color: "var(--graphite)" }}>· ~{s.minutes} min</span></li>)}
         </ol>
         <button type="button" onClick={start} disabled={loading}
           style={{ ...btn(true), minHeight: 56, fontSize: 18, opacity: loading ? 0.7 : 1, cursor: loading ? "wait" : "pointer" }}>
-          {loading ? "Finding a portrait…" : "Get a portrait"}
+          {loading ? config.loadingLabel : config.startLabel}
         </button>
-        <VideoCard tutorial={tutorial} />
+        {tutorial ? <VideoCard tutorial={tutorial} /> : null}
       </div>
     );
   }
@@ -150,8 +175,8 @@ export function PortraitSession() {
       <div style={{ flex: "999 1 420px", minWidth: 0, display: "grid", gap: 8 }}>
         {session.source === "none" ? (
           <div role="status" style={{ padding: 16, border: "2px dashed var(--graphite)", borderRadius: "var(--wobble-alt)" }}>
-            <strong>{session.reason === "rate-limited" ? "Unsplash is taking a breather this hour." : "Couldn't load portrait photos right now."}</strong>{" "}
-            Use a mirror, or a photo of someone you know, and follow the same four steps.
+            <strong>{session.reason === "rate-limited" ? "Unsplash is taking a breather this hour." : "Couldn't load photos right now."}</strong>{" "}
+            {config.noPhotoText}
           </div>
         ) : (
           <>
@@ -182,7 +207,8 @@ export function PortraitSession() {
       </div>
 
       <aside style={{ flex: "1 1 320px", display: "grid", gap: 12 }}>
-        <h2 style={{ fontSize: 30, margin: 0 }}>Your four steps</h2>
+        {session.push ? <PushPanel push={session.push} onChange={(push) => setSession({ ...session, push })} /> : null}
+        <h2 style={{ fontSize: 30, margin: 0 }}>{config.stepsHeading}</h2>
         <ol style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 10 }}>
           {STEPS.map((s, i) => {
             const done = session.done[i];
@@ -231,22 +257,56 @@ export function PortraitSession() {
 
         {allDone ? (
           <div style={{ display: "grid", gap: 10, textAlign: "center", padding: "8px 0" }}>
-            <p style={{ margin: 0, fontFamily: "var(--font-hand), cursive", fontSize: 30, fontWeight: 700 }}>Portrait done!</p>
-            <Link href={`/journal/new?type=portrait&minutes=${minutes}`}
+            <p style={{ margin: 0, fontFamily: "var(--font-hand), cursive", fontSize: 30, fontWeight: 700 }}>{config.doneLabel}</p>
+            <Link href={`/journal/new?type=${config.practiceType}&minutes=${minutes}`}
               style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: 52, fontWeight: 800, textDecoration: "none", color: "var(--button-text)", background: "var(--button-bg)", borderRadius: "var(--wobble)" }}>
               Add this sketch
             </Link>
           </div>
         ) : null}
-        <button type="button" onClick={() => { writeSaved(null); setSession(null); setTimer(null); }}
+        <button type="button" onClick={() => { writeSaved(config.storageKey, null); setSession(null); setTimer(null); }}
           style={{ ...btn(false), border: 0, textDecoration: "underline", color: "var(--graphite)", justifySelf: "center" }}>
-          {allDone ? "Start another portrait" : "Start over"}
+          {allDone ? config.anotherLabel : "Start over"}
         </button>
-        <details>
-          <summary style={{ minHeight: 44, display: "flex", alignItems: "center", fontWeight: 800, cursor: "pointer" }}>Watch: shadow blocking</summary>
-          <VideoCard tutorial={tutorial} />
-        </details>
+        {tutorial ? (
+          <details>
+            <summary style={{ minHeight: 44, display: "flex", alignItems: "center", fontWeight: 800, cursor: "pointer" }}>{config.tutorialSummary ?? "Watch a tutorial"}</summary>
+            <VideoCard tutorial={tutorial} />
+          </details>
+        ) : null}
       </aside>
     </div>
+  );
+}
+
+function PushPanel({ push, onChange }: { push: { features: string[]; level: number }; onChange: (p: { features: string[]; level: number }) => void }) {
+  const times = PUSH_LEVELS[push.level]?.times ?? "×3";
+  return (
+    <section aria-labelledby="push-heading" className="push-panel" style={{ background: "var(--paper-raised)", border: "var(--line) solid var(--ink)", borderRadius: "var(--wobble)", overflow: "hidden" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "6px 8px 6px 14px", background: "var(--ink)", color: "var(--paper)" }}>
+        <h2 id="push-heading" style={{ margin: 0, font: "900 13px var(--font-body), sans-serif", letterSpacing: ".12em", textTransform: "uppercase" }}>Push these</h2>
+        <button type="button" onClick={() => onChange({ ...push, features: pickFeatures(push.features) })}
+          style={{ minHeight: 36, padding: "0 10px", font: "800 14px var(--font-body), sans-serif", color: "inherit", background: "transparent", border: 0, cursor: "pointer" }}>
+          ↻ Reroll
+        </button>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, padding: "12px 12px 0" }}>
+        {push.features.map((f, i) => (
+          <div key={f} style={{ padding: "6px 10px 8px", color: "#1a0f0c", background: i === 0 ? "var(--gross-gum, #e8b4a4)" : "var(--gross-bile, #b9c98f)", border: "var(--line) solid var(--ink)", borderRadius: "10px 10px 18px 18px" }}>
+            <div style={{ fontFamily: "var(--font-title, var(--font-hand)), cursive", fontSize: 32, lineHeight: 1 }}>{times}</div>
+            <strong>{f}</strong>
+          </div>
+        ))}
+      </div>
+      <div role="group" aria-label="How far to push" style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", padding: 12, fontWeight: 800, fontSize: 14 }}>
+        How far:
+        {PUSH_LEVELS.map((l, i) => (
+          <button key={l.label} type="button" aria-pressed={push.level === i} onClick={() => onChange({ ...push, level: i })}
+            style={{ minHeight: 40, padding: "0 12px", font: "800 14px var(--font-body), sans-serif", cursor: "pointer", color: push.level === i ? "var(--button-text)" : "var(--ink)", background: push.level === i ? "var(--button-bg)" : "transparent", border: "var(--line) solid var(--ink)", borderRadius: "10px 10px 18px 18px" }}>
+            {l.label}
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }

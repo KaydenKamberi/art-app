@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { PORTRAIT_CATEGORY, REFERENCE_CATEGORIES, type Reference, toReference } from "@/lib/references";
+import { FACE_CATEGORIES, PORTRAIT_CATEGORY, REFERENCE_CATEGORIES, type Reference, toReference } from "@/lib/references";
 
 // Returns a batch of reference photos for a gesture session.
 // The Unsplash key stays here on the server. Good results are kept in memory for an hour
@@ -50,10 +50,13 @@ export async function GET(request: NextRequest) {
   const known: { value: string; query: string }[] = [
     ...REFERENCE_CATEGORIES.filter((c): c is Extract<(typeof REFERENCE_CATEGORIES)[number], { query: string }> => "query" in c),
     PORTRAIT_CATEGORY,
+    ...FACE_CATEGORIES,
   ];
-  const gestureOnly = known.filter((c) => c.value !== PORTRAIT_CATEGORY.value);
+  const faceValues = new Set<string>(FACE_CATEGORIES.map((c) => c.value));
+  const gestureOnly = known.filter((c) => c.value !== PORTRAIT_CATEGORY.value && !faceValues.has(c.value));
   const picks = requested === "mixed" ? shuffle(gestureOnly).slice(0, 3) : known.filter((c) => c.value === requested);
   if (picks.length === 0) return NextResponse.json({ error: "Unknown category." }, { status: 400 });
+  const closeUps = faceValues.has(requested);
 
   const key = process.env.UNSPLASH_ACCESS_KEY;
   if (!key) {
@@ -64,10 +67,10 @@ export async function GET(request: NextRequest) {
     const batches = await Promise.all(
       picks.map((c) => search(c.query, c.value, 1 + Math.floor(Math.random() * PAGES), key)),
     );
-    // Drop landscape and tiny photos: gesture practice wants a tall, whole figure.
+    // Drop tiny photos; gesture practice also drops landscape (it wants a tall, whole figure).
     const seen = new Set<string>();
     const photos = shuffle(batches.flat())
-      .filter((p) => p.height >= p.width * 0.9 && p.width >= 600 && !seen.has(p.id) && seen.add(p.id))
+      .filter((p) => (closeUps || p.height >= p.width * 0.9) && p.width >= 600 && !seen.has(p.id) && seen.add(p.id))
       .slice(0, count);
     return NextResponse.json(
       { photos, source: photos.length ? "unsplash" : "fallback", reason: photos.length ? null : "no-results" },
