@@ -217,7 +217,7 @@ html[data-mode="gross"] h3 { font-weight: 400; }
   html[data-mode="gross"] h1 { color: var(--gross-gum); text-shadow: 3px 3px 0 #000; }
 }
 /* Chunky outlines + hard shadows on the shared bits */
-html[data-mode="gross"] button,
+html[data-mode="gross"] button:not([style*="border: 0"]),
 html[data-mode="gross"] .gross-chunky { box-shadow: 4px 5px 0 var(--gross-ink); }
 html[data-mode="gross"] .app-nav { background: var(--gross-gum-dark); border-color: var(--gross-ink); border-width: 3px; }
 html[data-mode="gross"] .app-nav-item { color: #f6dfe5; font-weight: 800; }
