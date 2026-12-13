@@ -5,7 +5,12 @@ import "@fontsource/nunito/latin-400.css";
 import "@fontsource/nunito/latin-600.css";
 import "@fontsource/nunito/latin-700.css";
 import "@fontsource/nunito/latin-800.css";
+import "@fontsource/chewy/latin-400.css";
+import "@fontsource/rubik-wet-paint/latin-400.css";
 import "./globals.css";
+import { cookies } from "next/headers";
+import { MODE_COOKIE, parseMode } from "@/lib/mode";
+import { TeethStrip } from "@/components/teeth-strip";
 import { AppNav } from "@/components/app-nav";
 
 export const metadata: Metadata = {
@@ -28,14 +33,16 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const mode = parseMode((await cookies()).get(MODE_COOKIE)?.value);
   return (
-    <html lang="en">
+    <html lang="en" data-mode={mode}>
       <body>
+        {mode === "gross" && <TeethStrip />}
         <AppNav />
         <div className="app-content">{children}</div>
       </body>
