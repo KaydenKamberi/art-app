@@ -24,7 +24,7 @@ export const FEATURE_STUDIES: FeatureStudy[] = [
     "Each wrinkle is a dark crease with a light ridge right next to it.",
     "Cluster them: crow's feet, smile lines, neck rings.",
   ] },
-  { value: "noses", label: "Noses", tag: "noses", minutes: 10, tips: [
+  { value: "noses", label: "Noses", tag: "noses", minutes: 10, tutorialId: "lb1WrQp2EAI", tips: [
     "Start with a wedge: bridge, ball and two wings.",
     "Nostrils are the darkest shapes. Place them first.",
     "Pores, a bump, a shine dot and a bead of sweat do the gross work.",

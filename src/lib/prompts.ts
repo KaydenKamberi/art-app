@@ -4,7 +4,8 @@
 export type Prompt = {
   text: string;
   detail: string;
-  kind: "gesture" | "portrait" | "free";
+  kind: "gesture" | "portrait" | "free" | "caricature" | "feature";
+  feature?: string; // feature study tab
   // gesture presets
   category?: string;
   poses?: number;
@@ -35,12 +36,30 @@ export const PROMPTS: Prompt[] = [
   { kind: "gesture", text: "Dancers, ten at a minute", detail: "Gesture · 10 poses · 1 min", category: "dance", poses: 10, seconds: 60 },
 ];
 
+// Gross mode prompts (used instead of the list above when gross mode is on).
+export const GROSS_PROMPTS: Prompt[] = [
+  { kind: "feature", feature: "teeth", text: "Your own teeth, but 40% too many", detail: "Feature study · teeth & gums · 10 min" },
+  { kind: "caricature", text: "Someone whose neck is doing way too much", detail: "Caricature · push the neck ×3, veins included" },
+  { kind: "feature", feature: "eyebags", text: "Eye bags so heavy they need a cart", detail: "Feature study · eye bags · stack 3 layers" },
+  { kind: "free", text: "A face pressed against glass", detail: "Free drawing · squished nose, smeared lips, fog" },
+  { kind: "feature", feature: "wrinkles", text: "The wrinkliest forehead you can manage", detail: "Feature study · wrinkles · crease, ridge, repeat" },
+  { kind: "caricature", text: "Gums out: the biggest smile possible", detail: "Caricature · push gums & teeth, shrink the eyes" },
+  { kind: "feature", feature: "noses", text: "A nose with a personality problem", detail: "Feature study · noses · pores, bump, shine" },
+  { kind: "free", text: "Your face, mid-sneeze", detail: "Free drawing · use a mirror or pure imagination" },
+  { kind: "feature", feature: "necks", text: "A neck with every tendon showing", detail: "Feature study · necks · cords, Adam's apple, veins" },
+  { kind: "caricature", text: "Shrink everything except the chin", detail: "Caricature · one feature, pushed hard" },
+  { kind: "free", text: "Someone tasting something sour", detail: "Free drawing · scrunch the whole face toward the nose" },
+  { kind: "caricature", text: "Sweatiest face you can draw", detail: "Caricature · gross details: sweat beads with shine dots" },
+  { kind: "free", text: "Bite into something too big", detail: "Free drawing · stretched mouth, cheeks bulging" },
+  { kind: "feature", feature: "teeth", text: "One gold tooth, five crooked ones", detail: "Feature study · teeth & gums · gaps help" },
+];
+
 const DAY_MS = 86_400_000;
 
 // Same prompt all day; a new one each LA day. `today` is YYYY-MM-DD in LA time.
-export function promptForDay(today: string): Prompt {
+export function promptForDay(today: string, list: Prompt[] = PROMPTS): Prompt {
   const days = Math.floor(Date.parse(`${today}T00:00:00Z`) / DAY_MS);
-  return PROMPTS[((days % PROMPTS.length) + PROMPTS.length) % PROMPTS.length];
+  return list[((days % list.length) + list.length) % list.length];
 }
 
 export function promptHref(p: Prompt): string {
@@ -52,6 +71,8 @@ export function promptHref(p: Prompt): string {
     return `/practice/gesture?${q.toString()}`;
   }
   if (p.kind === "portrait") return "/practice/portrait";
+  if (p.kind === "caricature") return "/practice/caricature";
+  if (p.kind === "feature") return `/practice/features${p.feature ? `?f=${encodeURIComponent(p.feature)}` : ""}`;
   return "/journal/new";
 }
 

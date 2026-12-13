@@ -26,6 +26,7 @@ All 16 checkpoints are built. Easy edits:
 - Tutorials: `src/lib/tutorials.ts` (YouTube IDs)
 - Daily prompts: `src/lib/prompts.ts`
 - Gesture photo categories: `src/lib/references.ts`
+- Gross mode (switch in More, saved per device in the `sketch-mode` cookie): tokens at the bottom of `src/app/globals.css`, gross prompts in `src/lib/prompts.ts` (GROSS_PROMPTS), feature studies in `src/lib/features.ts`, face photo searches in `src/lib/references.ts` (FACE_CATEGORIES). Streak flame and celebrations are identical in both modes.
 - Database setup for a new Supabase project: run `supabase/migrations/0001`, `0002`, `0003` in order.
 
 Testing approach used so far: Playwright against a local fake Supabase + fake Unsplash (no network to either from the build sandbox), SQL checked on PGlite with no automatic grants (like new Supabase projects).
