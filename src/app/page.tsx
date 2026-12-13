@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 const card: React.CSSProperties = {
   background: "var(--paper-raised)",
-  border: "2px solid var(--ink)",
+  border: "var(--line) solid var(--ink)",
   boxShadow: "3px 4px 0 rgba(46,42,38,0.12)",
 };
 
@@ -56,7 +56,7 @@ export default async function Home() {
                   <span key={day} title={day} style={{
                     width: 24, height: 24, borderRadius: "50%", display: "grid", placeItems: "center", fontSize: 11, fontWeight: 800,
                     background: drawn ? "var(--flame-orange)" : "transparent", color: drawn ? "#2e2a26" : "var(--graphite)",
-                    border: drawn ? "2px solid var(--ink)" : "2px dashed var(--graphite)",
+                    border: drawn ? "var(--line) solid var(--ink)" : "2px dashed var(--graphite)",
                   }}>{weekdayLetter(day)}</span>
                 );
               })}
@@ -68,7 +68,7 @@ export default async function Home() {
       )}
 
       <section aria-labelledby="prompt-title" style={{ position: "relative", marginTop: 6 }}>
-        <div aria-hidden="true" style={{ position: "absolute", top: -12, left: "50%", width: 92, height: 24, marginLeft: -46, background: "rgba(155,190,170,0.75)", transform: "rotate(-3deg)", zIndex: 1 }} />
+        <div aria-hidden="true" className="tape" style={{ position: "absolute", top: -12, left: "50%", width: 92, height: 24, marginLeft: -46, background: "rgba(155,190,170,0.75)", transform: "rotate(-3deg)", zIndex: 1 }} />
         <div style={{ ...card, padding: "22px 18px 18px", transform: "rotate(-0.8deg)" }}>
           <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--graphite)" }}>
             Today&apos;s prompt{data.ok && data.info.drewToday ? " · done for today" : ""}
@@ -81,7 +81,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <Link href="/journal/new" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, minHeight: 52, fontWeight: 800, fontSize: 16, textDecoration: "none", color: "var(--ink)", background: "var(--paper-raised)", border: "2px solid var(--ink)", borderRadius: "var(--wobble-alt)" }}>
+      <Link href="/journal/new" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, minHeight: 52, fontWeight: 800, fontSize: 16, textDecoration: "none", color: "var(--ink)", background: "var(--paper-raised)", border: "var(--line) solid var(--ink)", borderRadius: "var(--wobble-alt)" }}>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
           <circle cx="12" cy="13" r="3.5" />

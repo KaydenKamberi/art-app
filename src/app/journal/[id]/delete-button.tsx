@@ -45,7 +45,7 @@ export function DeleteButton({ id }: { id: string }) {
           {pending ? "Deleting…" : "Yes, delete it"}
         </button>
         <button type="button" disabled={pending} onClick={() => setConfirming(false)}
-          style={{ ...base, color: "var(--ink)", background: "transparent", border: "2px solid var(--ink)" }}>
+          style={{ ...base, color: "var(--ink)", background: "transparent", border: "var(--line) solid var(--ink)" }}>
           Keep it
         </button>
       </div>

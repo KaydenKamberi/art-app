@@ -37,7 +37,7 @@ const bigButton: React.CSSProperties = {
   width: "100%",
   padding: "0 16px",
   font: "800 17px var(--font-body), sans-serif",
-  border: "2px solid var(--ink)",
+  border: "var(--line) solid var(--ink)",
   borderRadius: "var(--wobble)",
   cursor: "pointer",
 };
@@ -272,7 +272,7 @@ export function UploadForm({
                 aria-valuemax={100}
                 aria-valuenow={Math.round(progress * 100)}
                 aria-label="Upload progress"
-                style={{ height: 12, border: "2px solid var(--ink)", borderRadius: "var(--wobble-alt)", overflow: "hidden" }}
+                style={{ height: 12, border: "var(--line) solid var(--ink)", borderRadius: "var(--wobble-alt)", overflow: "hidden" }}
               >
                 <div style={{ width: `${progress * 100}%`, height: "100%", background: "var(--flame-orange)", transition: "width 150ms linear" }} />
               </div>

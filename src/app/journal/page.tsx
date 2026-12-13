@@ -1,3 +1,4 @@
+import { GrossMouth, ModeSwap } from "@/components/mode-swap";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { SKETCH_BUCKET } from "@/lib/sketches";
@@ -60,7 +61,7 @@ function FilterChip({ href, selected, children }: { href: string; selected: bool
         whiteSpace: "nowrap",
         color: selected ? "var(--button-text)" : "var(--ink)",
         background: selected ? "var(--button-bg)" : "var(--paper-raised)",
-        border: "2px solid var(--ink)",
+        border: "var(--line) solid var(--ink)",
         borderRadius: "var(--wobble)",
       }}
     >
@@ -175,10 +176,11 @@ export default async function JournalPage({ searchParams }: { searchParams: Prom
           </div>
         ) : (
           <div style={{ padding: "36px 0", textAlign: "center", display: "grid", gap: 12, justifyItems: "center" }}>
-            <svg width="72" height="86" viewBox="0 0 64 76" aria-hidden="true">
+            <span className="gross-only"><GrossMouth size={84} still /></span>
+            <svg className="cozy-only" width="72" height="86" viewBox="0 0 64 76" aria-hidden="true">
               <path d="M32 3c3 11 20 18 20 40a20 20 0 0 1-40 0c0-11 6-18 10-25 1.5 7 5 11 10 11-3-10-3-17 0-26z" fill="none" stroke="currentColor" strokeWidth="2.5" strokeDasharray="6 4" />
             </svg>
-            <p style={{ fontFamily: "var(--font-hand), cursive", fontSize: 30, margin: 0 }}>Your sketchbook is empty</p>
+            <p style={{ fontFamily: "var(--font-hand), cursive", fontSize: 30, margin: 0 }}><ModeSwap cozy="Your sketchbook is empty" gross="Nothing to chew on yet" /></p>
             <p style={{ color: "var(--graphite)", fontSize: 17, margin: 0, maxWidth: 320 }}>
               Draw anything, then tap <strong>Add a sketch</strong> to light your first flame.
             </p>
@@ -196,7 +198,7 @@ export default async function JournalPage({ searchParams }: { searchParams: Prom
                   const tilt = [-1.6, 1.2, 0.8, -1][(i + g.label.length) % 4];
                   return (
                     <li key={s.id} style={{ position: "relative", transform: `rotate(${tilt}deg)` }}>
-                      <div aria-hidden="true" style={{ position: "absolute", top: -9, left: "50%", width: 56, height: 18, marginLeft: -28, background: TAPE_COLORS[i % 4], transform: `rotate(${-tilt * 2}deg)`, zIndex: 1 }} />
+                      <div aria-hidden="true" className="tape" style={{ position: "absolute", top: -9, left: "50%", width: 56, height: 18, marginLeft: -28, background: TAPE_COLORS[i % 4], transform: `rotate(${-tilt * 2}deg)`, zIndex: 1 }} />
                       <Link href={`/journal/${s.id}`} style={{ display: "block", textDecoration: "none", color: "inherit", background: "var(--paper-raised)", padding: "8px 8px 6px", border: "1.5px solid var(--rule)", boxShadow: "2px 3px 0 rgba(46,42,38,0.1)" }}>
                         {src ? (
                           // eslint-disable-next-line @next/next/no-img-element -- signed private URLs
@@ -220,7 +222,7 @@ export default async function JournalPage({ searchParams }: { searchParams: Prom
               <Link
                 href={journalHref(filters, { show: String(limit + PAGE_SIZE) })}
                 scroll={false}
-                style={{ display: "inline-flex", alignItems: "center", minHeight: 48, padding: "0 22px", fontWeight: 800, textDecoration: "none", color: "var(--ink)", border: "2px solid var(--ink)", borderRadius: "var(--wobble-alt)" }}
+                style={{ display: "inline-flex", alignItems: "center", minHeight: 48, padding: "0 22px", fontWeight: 800, textDecoration: "none", color: "var(--ink)", border: "var(--line) solid var(--ink)", borderRadius: "var(--wobble-alt)" }}
               >
                 Show more ({total - sketches.length} older)
               </Link>

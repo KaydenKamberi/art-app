@@ -11,7 +11,7 @@ const card: React.CSSProperties = {
   textDecoration: "none",
   color: "inherit",
   background: "var(--paper-raised)",
-  border: "2px solid var(--ink)",
+  border: "var(--line) solid var(--ink)",
   boxShadow: "3px 4px 0 rgba(46,42,38,0.12)",
 };
 

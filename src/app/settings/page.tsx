@@ -27,7 +27,7 @@ export default async function SettingsPage() {
           { href: "/streak", label: "Streak calendar" },
           { href: "/status", label: "Connection check" },
         ].map((l) => (
-          <Link key={l.href} href={l.href} style={{ display: "flex", alignItems: "center", minHeight: 52, padding: "0 14px", fontWeight: 800, textDecoration: "none", color: "var(--ink)", background: "var(--paper-raised)", border: "2px solid var(--ink)", borderRadius: "var(--wobble-alt)" }}>
+          <Link key={l.href} href={l.href} style={{ display: "flex", alignItems: "center", minHeight: 52, padding: "0 14px", fontWeight: 800, textDecoration: "none", color: "var(--ink)", background: "var(--paper-raised)", border: "var(--line) solid var(--ink)", borderRadius: "var(--wobble-alt)" }}>
             {l.label}
           </Link>
         ))}
@@ -50,7 +50,7 @@ export default async function SettingsPage() {
       </section>
       <BackupPanel />
       <form action={signOut}>
-        <button type="submit" style={{ width: "100%", minHeight: 50, font: "800 16px var(--font-body), sans-serif", color: "var(--ink)", background: "transparent", border: "2px solid var(--ink)", borderRadius: "var(--wobble-alt)", cursor: "pointer" }}>
+        <button type="submit" style={{ width: "100%", minHeight: 50, font: "800 16px var(--font-body), sans-serif", color: "var(--ink)", background: "transparent", border: "var(--line) solid var(--ink)", borderRadius: "var(--wobble-alt)", cursor: "pointer" }}>
           Log out
         </button>
       </form>

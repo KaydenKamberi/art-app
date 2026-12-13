@@ -76,7 +76,7 @@ export default async function StatusPage() {
             style={{
               padding: "14px 16px",
               background: "var(--paper-raised)",
-              border: "2px solid var(--ink)",
+              border: "var(--line) solid var(--ink)",
               borderRadius: "var(--wobble)",
             }}
           >

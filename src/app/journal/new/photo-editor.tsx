@@ -117,7 +117,7 @@ export function PhotoEditor({
       onPointerCancel={onPointerUp}
       style={{ position: "relative", width: "fit-content", maxWidth: "100%", margin: "0 auto", touchAction: "none", userSelect: "none", lineHeight: 0 }}
     >
-      <div style={{ position: "relative", overflow: "hidden", border: "2px solid var(--ink)" }}>
+      <div style={{ position: "relative", overflow: "hidden", border: "var(--line) solid var(--ink)" }}>
         <canvas
           ref={canvasRef}
           role="img"

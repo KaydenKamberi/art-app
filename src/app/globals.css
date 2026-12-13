@@ -230,3 +230,29 @@ html[data-mode="gross"] .app-nav-item[aria-current="page"] {
 .teeth-strip { display: flex; overflow: hidden; height: 46px; pointer-events: none; }
 .teeth-strip svg { flex: none; }
 @media (min-width: 701px) { .teeth-strip { position: relative; z-index: 21; } }
+
+/* Line width token: cozy 2px, gross chunky */
+:root { --line: 2px; }
+html[data-mode="gross"] { --line: 3.5px; }
+.gross-only { display: none; }
+html[data-mode="gross"] .gross-only { display: revert; }
+html[data-mode="gross"] .cozy-only { display: none !important; }
+/* Hard cartoon shadows on outlined cards and buttons */
+html[data-mode="gross"] [style*="var(--line) solid var(--ink)"]:not(.app-nav-item) { box-shadow: 4px 5px 0 var(--gross-ink); }
+@media (prefers-color-scheme: dark) {
+  html[data-mode="gross"] [style*="var(--line) solid var(--ink)"]:not(.app-nav-item) { box-shadow: 4px 5px 0 #000; }
+}
+/* Journal photo cards: thick outline */
+html[data-mode="gross"] [style*="1.5px solid var(--rule)"] { border: 3.5px solid var(--gross-ink) !important; box-shadow: 5px 6px 0 var(--gross-ink) !important; background: #f4ebd2 !important; color: var(--gross-ink) !important; --graphite: #4a3a22; }
+/* Washi tape becomes a band-aid */
+html[data-mode="gross"] .tape {
+  background: #e9b98f radial-gradient(rgba(26,15,12,.35) 1.2px, transparent 1.4px) 0 0 / 7px 7px !important;
+  border: 2px solid var(--gross-ink); border-radius: 10px; height: 20px !important;
+}
+html[data-mode="gross"] .tape::after { content: ""; position: absolute; left: 32%; right: 32%; top: 3px; bottom: 3px; background: #f3d2b0; border-radius: 3px; }
+/* Chattering teeth loader */
+@keyframes chatter-top { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+@keyframes chatter-bottom { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.gross-chatter .gross-jaw-top { animation: chatter-top 0.35s ease-in-out infinite; }
+.gross-chatter .gross-jaw-bottom { animation: chatter-bottom 0.35s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .gross-chatter g { animation: none !important; } }

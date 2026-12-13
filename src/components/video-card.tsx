@@ -18,7 +18,7 @@ export function VideoCard({
   const [playing, setPlaying] = useState(false);
 
   return (
-    <article style={{ background: "var(--paper-raised)", border: "2px solid var(--ink)", borderRadius: "var(--wobble-alt)", overflow: "hidden", display: "grid" }}>
+    <article style={{ background: "var(--paper-raised)", border: "var(--line) solid var(--ink)", borderRadius: "var(--wobble-alt)", overflow: "hidden", display: "grid" }}>
       <div style={{ position: "relative", aspectRatio: "16 / 9", background: "#1e1d1b" }}>
         {playing ? (
           <iframe
@@ -50,12 +50,12 @@ export function VideoCard({
         <p style={{ margin: 0, fontSize: 14, lineHeight: 1.4 }}>{tutorial.why}</p>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 4 }}>
           <a href={tutorialUrl(tutorial.id)} target="_blank" rel="noopener noreferrer"
-            style={{ display: "inline-flex", alignItems: "center", minHeight: 40, padding: "0 12px", fontSize: 14, fontWeight: 700, color: "var(--ink)", border: "2px solid var(--ink)", borderRadius: "var(--wobble)", textDecoration: "none" }}>
+            style={{ display: "inline-flex", alignItems: "center", minHeight: 40, padding: "0 12px", fontSize: 14, fontWeight: 700, color: "var(--ink)", border: "var(--line) solid var(--ink)", borderRadius: "var(--wobble)", textDecoration: "none" }}>
             Open on YouTube
           </a>
           {onTogglePin ? (
             <button type="button" onClick={onTogglePin} disabled={pinBusy} aria-pressed={pinned}
-              style={{ minHeight: 40, padding: "0 12px", font: "700 14px var(--font-body), sans-serif", color: pinned ? "var(--button-text)" : "var(--ink)", background: pinned ? "var(--button-bg)" : "transparent", border: "2px solid var(--ink)", borderRadius: "var(--wobble-alt)", cursor: "pointer" }}>
+              style={{ minHeight: 40, padding: "0 12px", font: "700 14px var(--font-body), sans-serif", color: pinned ? "var(--button-text)" : "var(--ink)", background: pinned ? "var(--button-bg)" : "transparent", border: "var(--line) solid var(--ink)", borderRadius: "var(--wobble-alt)", cursor: "pointer" }}>
               {pinned ? "Pinned" : "Pin"}
             </button>
           ) : null}
