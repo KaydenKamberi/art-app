@@ -32,7 +32,7 @@ export default function LoginPage() {
           style={{
             padding: "32px 22px 26px",
             background: "var(--paper-raised)",
-            border: "2px solid var(--ink)",
+            border: "var(--line) solid var(--ink)",
             transform: "rotate(-0.6deg)",
             boxShadow: "3px 4px 0 rgba(46,42,38,0.12)",
           }}

@@ -18,7 +18,7 @@ type Phase =
 const box: React.CSSProperties = {
   padding: 16,
   background: "var(--paper-raised)",
-  border: "2px solid var(--ink)",
+  border: "var(--line) solid var(--ink)",
   borderRadius: "var(--wobble-alt)",
   display: "grid",
   gap: 12,
@@ -29,7 +29,7 @@ const button = (dark: boolean, busy: boolean): React.CSSProperties => ({
   font: "800 16px var(--font-body), sans-serif",
   color: dark ? "var(--button-text)" : "var(--ink)",
   background: dark ? "var(--button-bg)" : "transparent",
-  border: "2px solid var(--ink)",
+  border: "var(--line) solid var(--ink)",
   borderRadius: "var(--wobble)",
   cursor: busy ? "wait" : "pointer",
   opacity: busy ? 0.6 : 1,
@@ -42,7 +42,7 @@ function Progress({ phase }: { phase: Phase }) {
       <div role="status" aria-live="polite" style={{ display: "grid", gap: 6 }}>
         <div style={{ fontWeight: 700 }}>{phase.label} {phase.total ? `${phase.done} of ${phase.total}` : ""}</div>
         <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={phase.label}
-          style={{ height: 12, border: "2px solid var(--ink)", borderRadius: "var(--wobble-alt)", overflow: "hidden" }}>
+          style={{ height: 12, border: "var(--line) solid var(--ink)", borderRadius: "var(--wobble-alt)", overflow: "hidden" }}>
           <div style={{ width: `${pct}%`, height: "100%", background: "var(--flame-orange)" }} />
         </div>
       </div>

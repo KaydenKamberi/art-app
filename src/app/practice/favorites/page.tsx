@@ -54,7 +54,7 @@ export default async function FavoritesPage() {
               </span>
               <form action={removeFavorite}>
                 <input type="hidden" name="id" value={f.id} />
-                <button type="submit" style={{ width: "100%", minHeight: 40, font: "700 14px var(--font-body), sans-serif", color: "var(--ink)", background: "transparent", border: "2px solid var(--ink)", borderRadius: "var(--wobble-alt)", cursor: "pointer" }}>
+                <button type="submit" style={{ width: "100%", minHeight: 40, font: "700 14px var(--font-body), sans-serif", color: "var(--ink)", background: "transparent", border: "var(--line) solid var(--ink)", borderRadius: "var(--wobble-alt)", cursor: "pointer" }}>
                   Remove
                 </button>
               </form>

@@ -55,7 +55,7 @@ const btn = (dark: boolean): React.CSSProperties => ({
   font: "800 15px var(--font-body), sans-serif",
   color: dark ? "var(--button-text)" : "var(--ink)",
   background: dark ? "var(--button-bg)" : "transparent",
-  border: "2px solid var(--ink)",
+  border: "var(--line) solid var(--ink)",
   borderRadius: "var(--wobble)",
   cursor: "pointer",
 });
@@ -155,7 +155,7 @@ export function PortraitSession() {
           </div>
         ) : (
           <>
-            <div className="gesture-stage" style={{ background: "#2a2926", border: "2px solid var(--ink)", overflow: "hidden", color: "#d9d2c5" }}>
+            <div className="gesture-stage" style={{ background: "#2a2926", border: "var(--line) solid var(--ink)", overflow: "hidden", color: "#d9d2c5" }}>
               {current && !imgError ? (
                 // eslint-disable-next-line @next/next/no-img-element -- Unsplash requires hotlinked image URLs
                 <img key={current.id} src={current.imageUrl} alt={current.alt} onError={() => setImgError(true)}

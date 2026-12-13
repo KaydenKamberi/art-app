@@ -99,7 +99,7 @@ const chip = (selected: boolean): React.CSSProperties => ({
   font: `${selected ? 800 : 700} 15px var(--font-body), sans-serif`,
   color: selected ? "var(--button-text)" : "var(--ink)",
   background: selected ? "var(--button-bg)" : "var(--paper-raised)",
-  border: "2px solid var(--ink)",
+  border: "var(--line) solid var(--ink)",
   borderRadius: "var(--wobble)",
   cursor: "pointer",
 });
@@ -313,7 +313,7 @@ export function GestureSession({
     return (
       <div style={{ display: "grid", gap: 22, maxWidth: 560 }}>
         {resumable ? (
-          <div role="status" style={{ padding: 14, background: "var(--paper-raised)", border: "2px solid var(--ink)", borderRadius: "var(--wobble-alt)", display: "grid", gap: 10 }}>
+          <div role="status" style={{ padding: 14, background: "var(--paper-raised)", border: "var(--line) solid var(--ink)", borderRadius: "var(--wobble-alt)", display: "grid", gap: 10 }}>
             <strong>You left a session in progress: pose {resumable.state.index + 1} of {resumable.settings.poses}.</strong>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
               <button type="button" style={chip(true)} onClick={() => resumeSaved(resumable)}>Resume it</button>
@@ -322,7 +322,7 @@ export function GestureSession({
           </div>
         ) : null}
 
-        <details style={{ background: "var(--paper-raised)", border: "2px solid var(--ink)", borderRadius: "var(--wobble-alt)", padding: "4px 14px" }}>
+        <details style={{ background: "var(--paper-raised)", border: "var(--line) solid var(--ink)", borderRadius: "var(--wobble-alt)", padding: "4px 14px" }}>
           <summary style={{ minHeight: 44, display: "flex", alignItems: "center", fontWeight: 800, cursor: "pointer" }}>
             What is gesture drawing?
           </summary>
@@ -424,7 +424,7 @@ export function GestureSession({
           <p role="status" style={{ margin: 0, fontWeight: 700, color: "var(--graphite)" }}>{fallbackMessage(photos.reason)}</p>
         ) : null}
         {saveError ? <p role="alert" style={{ margin: 0, color: "var(--error)", fontWeight: 700 }}>{saveError}</p> : null}
-        <div className="gesture-stage" style={{ background: "#2a2926", border: "2px solid var(--ink)", overflow: "hidden" }}>
+        <div className="gesture-stage" style={{ background: "#2a2926", border: "var(--line) solid var(--ink)", overflow: "hidden" }}>
           {showPhoto ? (
             // eslint-disable-next-line @next/next/no-img-element -- Unsplash requires hotlinked image URLs
             <img
@@ -452,7 +452,7 @@ export function GestureSession({
           {showPhoto ? (
             <button type="button" onClick={() => toggleSave(current)} disabled={savingFav} aria-pressed={isSaved(current)}
               aria-label={isSaved(current) ? "Remove from saved poses" : "Save this pose"}
-              style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 40, padding: "0 12px", font: "700 14px var(--font-body), sans-serif", color: isSaved(current) ? "var(--button-text)" : "var(--ink)", background: isSaved(current) ? "var(--button-bg)" : "transparent", border: "2px solid var(--ink)", borderRadius: "var(--wobble)", cursor: "pointer" }}>
+              style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 40, padding: "0 12px", font: "700 14px var(--font-body), sans-serif", color: isSaved(current) ? "var(--button-text)" : "var(--ink)", background: isSaved(current) ? "var(--button-bg)" : "transparent", border: "var(--line) solid var(--ink)", borderRadius: "var(--wobble)", cursor: "pointer" }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill={isSaved(current) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
                 <path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" />
               </svg>
@@ -461,7 +461,7 @@ export function GestureSession({
           ) : null}
           {photos && photos.source === "unsplash" ? (
             <button type="button" onClick={newPhoto} disabled={photos.queue.length === 0}
-              style={{ minHeight: 40, padding: "0 12px", font: "700 14px var(--font-body), sans-serif", color: "var(--ink)", background: "transparent", border: "2px solid var(--ink)", borderRadius: "var(--wobble-alt)", cursor: photos.queue.length ? "pointer" : "default", opacity: photos.queue.length ? 1 : 0.5 }}>
+              style={{ minHeight: 40, padding: "0 12px", font: "700 14px var(--font-body), sans-serif", color: "var(--ink)", background: "transparent", border: "var(--line) solid var(--ink)", borderRadius: "var(--wobble-alt)", cursor: photos.queue.length ? "pointer" : "default", opacity: photos.queue.length ? 1 : 0.5 }}>
               {photos.queue.length ? "New photo" : "No more spares"}
             </button>
           ) : null}

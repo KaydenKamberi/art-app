@@ -9,7 +9,7 @@ export type TikTokItem = { id: string; title: string };
 function TikTokCard({ item }: { item: TikTokItem }) {
   const [playing, setPlaying] = useState(false);
   return (
-    <article style={{ background: "var(--paper-raised)", border: "2px solid var(--ink)", borderRadius: "var(--wobble-alt)", overflow: "hidden", display: "grid" }}>
+    <article style={{ background: "var(--paper-raised)", border: "var(--line) solid var(--ink)", borderRadius: "var(--wobble-alt)", overflow: "hidden", display: "grid" }}>
       <div style={{ position: "relative", aspectRatio: "9 / 16", maxHeight: "70vh", background: "#1e1d1b" }}>
         {playing ? (
           <iframe
@@ -34,7 +34,7 @@ function TikTokCard({ item }: { item: TikTokItem }) {
         <h3 style={{ fontFamily: "var(--font-body), sans-serif", fontSize: 16, fontWeight: 800, lineHeight: 1.3, margin: 0 }}>{item.title}</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <a href={tiktokPageUrl(item.id)} target="_blank" rel="noopener noreferrer"
-            style={{ display: "inline-flex", alignItems: "center", minHeight: 40, padding: "0 12px", fontSize: 14, fontWeight: 700, color: "var(--ink)", border: "2px solid var(--ink)", borderRadius: "var(--wobble)", textDecoration: "none" }}>
+            style={{ display: "inline-flex", alignItems: "center", minHeight: 40, padding: "0 12px", fontSize: 14, fontWeight: 700, color: "var(--ink)", border: "var(--line) solid var(--ink)", borderRadius: "var(--wobble)", textDecoration: "none" }}>
             Open on TikTok
           </a>
           <form action={removeTikTok}>
@@ -61,7 +61,7 @@ export function TikTokSection({ items }: { items: TikTokItem[] }) {
         <label style={{ flex: "1 1 260px", display: "grid", gap: 6 }}>
           <span style={{ fontWeight: 700, fontSize: 14 }}>Add a TikTok tutorial: paste its link (Share → Copy link)</span>
           <input name="link" type="url" inputMode="url" required placeholder="https://www.tiktok.com/t/…" key={state.added ?? "form"}
-            style={{ minHeight: 48, padding: "0 12px", font: "600 16px var(--font-body), sans-serif", color: "var(--ink)", background: "var(--paper-raised)", border: "2px solid var(--ink)", borderRadius: "var(--wobble-alt)" }} />
+            style={{ minHeight: 48, padding: "0 12px", font: "600 16px var(--font-body), sans-serif", color: "var(--ink)", background: "var(--paper-raised)", border: "var(--line) solid var(--ink)", borderRadius: "var(--wobble-alt)" }} />
         </label>
         <button type="submit" disabled={pending}
           style={{ alignSelf: "end", minHeight: 48, padding: "0 18px", font: "800 16px var(--font-body), sans-serif", color: "var(--button-text)", background: "var(--button-bg)", border: 0, borderRadius: "var(--wobble)", cursor: pending ? "wait" : "pointer", opacity: pending ? 0.7 : 1 }}>

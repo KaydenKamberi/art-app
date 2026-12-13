@@ -110,7 +110,7 @@ export default async function StreakPage({ searchParams }: { searchParams: Promi
           { label: "Best streak", value: info.best },
           { label: "Days drawn", value: info.totalDays },
         ].map((s) => (
-          <div key={s.label} style={{ padding: "12px 14px", background: "var(--paper-raised)", border: "2px solid var(--ink)", borderRadius: "var(--wobble)" }}>
+          <div key={s.label} style={{ padding: "12px 14px", background: "var(--paper-raised)", border: "var(--line) solid var(--ink)", borderRadius: "var(--wobble)" }}>
             <div style={{ fontSize: 13, fontWeight: 800, color: "var(--graphite)", textTransform: "uppercase", letterSpacing: "0.06em" }}>{s.label}</div>
             <div style={{ fontFamily: "var(--font-hand), cursive", fontWeight: 700, fontSize: 38, lineHeight: 1 }}>{s.value}</div>
           </div>
@@ -150,7 +150,7 @@ export default async function StreakPage({ searchParams }: { searchParams: Promi
                   borderRadius: "50%",
                   color: drawn ? "#2e2a26" : future ? "var(--rule)" : "var(--graphite)",
                   background: drawn ? "var(--flame-orange)" : "transparent",
-                  border: isToday ? "2px solid var(--ink)" : drawn ? "2px solid var(--ink)" : "2px dashed transparent",
+                  border: isToday ? "var(--line) solid var(--ink)" : drawn ? "var(--line) solid var(--ink)" : "2px dashed transparent",
                 }}
               >
                 {Number(d.slice(8))}
@@ -160,7 +160,7 @@ export default async function StreakPage({ searchParams }: { searchParams: Promi
         </div>
       </section>
 
-      <section aria-labelledby="levels-title" style={{ padding: "14px", background: "var(--paper-raised)", border: "2px solid var(--ink)", borderRadius: "var(--wobble-alt)", marginBottom: 24 }}>
+      <section aria-labelledby="levels-title" style={{ padding: "14px", background: "var(--paper-raised)", border: "var(--line) solid var(--ink)", borderRadius: "var(--wobble-alt)", marginBottom: 24 }}>
         <h2 id="levels-title" style={{ fontFamily: "var(--font-body), sans-serif", fontSize: 13, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--graphite)", margin: "0 0 10px" }}>Flame levels</h2>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(0, 1fr))", gap: 4, textAlign: "center" }}>
           {FLAME_TIERS.slice(1).map((t) => {

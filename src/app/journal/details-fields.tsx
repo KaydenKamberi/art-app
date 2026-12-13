@@ -17,7 +17,7 @@ const field: React.CSSProperties = {
   font: "600 16px var(--font-body), sans-serif",
   color: "var(--ink)",
   background: "var(--paper-raised)",
-  border: "2px solid var(--ink)",
+  border: "var(--line) solid var(--ink)",
   borderRadius: "var(--wobble-alt)",
 };
 
@@ -44,7 +44,7 @@ function Chip({
         font: `${selected ? 800 : 700} 14px var(--font-body), sans-serif`,
         color: selected ? "var(--button-text)" : "var(--ink)",
         background: selected ? "var(--button-bg)" : "var(--paper-raised)",
-        border: "2px solid var(--ink)",
+        border: "var(--line) solid var(--ink)",
         borderRadius: "var(--wobble)",
         cursor: disabled ? "default" : "pointer",
       }}
