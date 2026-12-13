@@ -20,6 +20,8 @@ const CARICATURE: StepConfig = {
   stepsHeading: "Four steps",
   noPhotoText: "Use a mirror (pull a face) or a photo of a friend, and push the same features.",
   push: true,
+  tutorialId: "tL4M5Jhkz1A",
+  tutorialSummary: "Watch: how to exaggerate",
 };
 
 export default function CaricaturePage() {

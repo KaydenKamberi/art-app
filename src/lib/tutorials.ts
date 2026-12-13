@@ -14,10 +14,20 @@ export const TUTORIAL_CATEGORIES: { value: TutorialCategory; label: string }[] =
   { value: "gesture", label: "Gesture drawing" },
   { value: "portrait", label: "Drawing the head" },
   { value: "shading", label: "Block-in & shadows" },
-  { value: "features", label: "Face features (for gross mode)" },
+  { value: "features", label: "Caricature & face features" },
 ];
 
 export const TUTORIALS: Tutorial[] = [
+  { id: "tL4M5Jhkz1A", title: "Caricature 101: How to Exaggerate", creator: "Proko (Court Jones)", category: "features",
+    why: "What to push and why: exaggerate how a face differs from average." },
+  { id: "9GFcOaKXYyk", title: "How to Draw a Smile with Teeth", creator: "RapidFireArt", category: "features",
+    why: "Gum line, then one tooth at a time. Then make them crooked." },
+  { id: "u6-bCgRmcko", title: "How to Draw Eyes: Structure", creator: "Proko", category: "features",
+    why: "The eyeball and lids underneath, so your eye bags sit in the right place." },
+  { id: "541fDUSf3M4", title: "How to Draw Age Without Wrinkles", creator: "Proko", category: "features",
+    why: "Sagging fat and showing bone: makes wrinkles look like they belong." },
+  { id: "TvN71bOfC1Q", title: "How to Draw the Neck: Anatomy for Artists", creator: "Proko", category: "features",
+    why: "The two big neck cords you'll be stretching and veining." },
   { id: "nWZZ3SFmDS8", title: "How to Draw a Nose: Anatomy and Structure", creator: "Proko", category: "features",
     why: "Bridge, ball and wings: the parts you'll be pushing in caricatures." },
   { id: "lb1WrQp2EAI", title: "How to Draw a Nose: Step by Step", creator: "Proko", category: "features",
