@@ -157,7 +157,7 @@ export function StepSession({ config }: { config: StepConfig }) {
         <ol style={{ margin: 0, paddingLeft: 22, lineHeight: 1.6 }}>
           {STEPS.map((s) => <li key={s.title}><strong>{s.title}</strong> <span style={{ color: "var(--graphite)" }}>· ~{s.minutes} min</span></li>)}
         </ol>
-        <button type="button" onClick={start} disabled={loading}
+        <button className="gross-drip" type="button" onClick={start} disabled={loading}
           style={{ ...btn(true), minHeight: 56, fontSize: 18, opacity: loading ? 0.7 : 1, cursor: loading ? "wait" : "pointer" }}>
           {loading ? config.loadingLabel : config.startLabel}
         </button>
@@ -258,7 +258,7 @@ export function StepSession({ config }: { config: StepConfig }) {
         {allDone ? (
           <div style={{ display: "grid", gap: 10, textAlign: "center", padding: "8px 0" }}>
             <p style={{ margin: 0, fontFamily: "var(--font-hand), cursive", fontSize: 30, fontWeight: 700 }}>{config.doneLabel}</p>
-            <Link href={`/journal/new?type=${config.practiceType}&minutes=${minutes}`}
+            <Link className="gross-drip" href={`/journal/new?type=${config.practiceType}&minutes=${minutes}`}
               style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: 52, fontWeight: 800, textDecoration: "none", color: "var(--button-text)", background: "var(--button-bg)", borderRadius: "var(--wobble)" }}>
               Add this sketch
             </Link>

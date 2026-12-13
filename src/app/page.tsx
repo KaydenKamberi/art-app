@@ -78,7 +78,7 @@ export default async function Home() {
           </div>
           <h2 id="prompt-title" style={{ fontSize: 32, margin: "6px 0 4px", lineHeight: 1.05 }}>{prompt.text}</h2>
           <p style={{ margin: "0 0 14px", fontSize: 14, color: "var(--graphite)" }}>{prompt.detail}</p>
-          <Link href={promptHref(prompt)} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 50, fontWeight: 800, fontSize: 16, textDecoration: "none", color: "var(--button-text)", background: "var(--button-bg)", borderRadius: "var(--wobble)" }}>
+          <Link href={promptHref(prompt)} className="gross-drip" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 50, fontWeight: 800, fontSize: 16, textDecoration: "none", color: "var(--button-text)", background: "var(--button-bg)", borderRadius: "var(--wobble)" }}>
             {promptAction(prompt)}
           </Link>
         </div>

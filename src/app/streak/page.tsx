@@ -140,6 +140,7 @@ export default async function StreakPage({ searchParams }: { searchParams: Promi
               <div
                 key={d}
                 role="gridcell"
+                className={drawn ? "cal-day cal-drawn" : "cal-day"}
                 aria-label={`${d}${drawn ? ", drew" : ""}${isToday ? ", today" : ""}`}
                 style={{
                   aspectRatio: "1",

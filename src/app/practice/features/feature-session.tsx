@@ -160,7 +160,7 @@ export function FeatureStudySession({ initial }: { initial?: string }) {
             ))}
           </ul>
 
-          <Link href={`/journal/new?type=feature&minutes=${minutes}&tag=${encodeURIComponent(feature.tag)}`}
+          <Link className="gross-drip" href={`/journal/new?type=feature&minutes=${minutes}&tag=${encodeURIComponent(feature.tag)}`}
             style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: 52, fontWeight: 800, textDecoration: "none", color: "var(--button-text)", background: "var(--button-bg)", border: "var(--line) solid var(--ink)", borderRadius: "var(--wobble)" }}>
             Add this sketch
           </Link>

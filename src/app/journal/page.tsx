@@ -49,6 +49,7 @@ function FilterChip({ href, selected, children }: { href: string; selected: bool
     <Link
       href={href}
       aria-current={selected ? "true" : undefined}
+      className="filter-chip"
       scroll={false}
       style={{
         display: "inline-flex",

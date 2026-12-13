@@ -256,3 +256,24 @@ html[data-mode="gross"] .tape::after { content: ""; position: absolute; left: 32
 .gross-chatter .gross-jaw-top { animation: chatter-top 0.35s ease-in-out infinite; }
 .gross-chatter .gross-jaw-bottom { animation: chatter-bottom 0.35s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .gross-chatter g { animation: none !important; } }
+
+/* ===== Gross mode polish (G6) ===== */
+/* Veins creeping in from the edges */
+html[data-mode="gross"] body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='140' viewBox='0 0 180 140'%3E%3Cpath d='M180 20c-30 6-40 30-70 26s-36 20-60 30M120 44c-6 18 0 34-14 52M150 30c10 22 4 44 18 70M80 60c-20-8-34 2-50-8' fill='none' stroke='%23b3263a' stroke-width='2.4' stroke-linecap='round' opacity='.45'/%3E%3C/svg%3E") top 40px right 0 / 180px 140px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='130' viewBox='0 0 160 130'%3E%3Cpath d='M0 110c26-4 34-26 62-22s34-18 56-28M56 88c4-16-2-30 10-46M30 100c-6-20 2-36-8-58' fill='none' stroke='%235b3a6e' stroke-width='2.4' stroke-linecap='round' opacity='.4'/%3E%3C/svg%3E") bottom 90px left 0 / 160px 130px no-repeat;
+}
+/* Gum drips under the main buttons */
+html[data-mode="gross"] .gross-drip { position: relative; }
+html[data-mode="gross"] .gross-drip::after {
+  content: ""; position: absolute; left: 18%; bottom: -15px; width: 64%; height: 18px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='18' viewBox='0 0 200 18'%3E%3Cpath d='M20 0c0 6-1 12 4 12s4-6 4-12zM120 0c0 9-1 16 5 16s5-7 5-16zM170 0c0 4 0 8 3 8s3-4 3-8z' fill='%23e0557a' stroke='%231a0f0c' stroke-width='2'/%3E%3C/svg%3E") center top / 100% 100% no-repeat;
+}
+/* Tooth-shaped filter chips */
+html[data-mode="gross"] .filter-chip { border-radius: 9px 9px 18px 18px !important; border-width: 3px !important; }
+html[data-mode="gross"] .filter-chip[aria-current="true"] { background: var(--gross-tooth) !important; color: var(--gross-ink) !important; box-shadow: 3px 4px 0 var(--gross-ink); }
+/* Streak calendar: drawing days become teeth */
+html[data-mode="gross"] .cal-day { border-radius: 9px 9px 16px 16px !important; }
+html[data-mode="gross"] .cal-drawn { background: var(--gross-tooth) !important; color: var(--gross-ink) !important; border: 2.5px solid var(--gross-ink) !important; box-shadow: 2px 3px 0 var(--gross-ink); }
